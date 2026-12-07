@@ -14,7 +14,24 @@ import ExplorerScreen from "./screens/ExplorerScreen";
 import CompteScreen from "./screens/CompteScreen";
 import CarteScreen from "./screens/CarteScreen";
 
+<<<<<<< HEAD
 import { FontAwesome6 } from "@expo/vector-icons";
+=======
+import BienvenueScreen from './screens/BienvenueScreen';
+import ExplorerScreen from './screens/ExplorerScreen';
+import CompteScreen from './screens/CompteScreen';
+import CarteScreen from './screens/CarteScreen';
+
+import { FontAwesome6 } from '@expo/vector-icons';
+
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
+import user from './reducers/user';
+
+const store = configureStore({
+ reducer: {user},
+});
+>>>>>>> 3d8607e028b33a65760fd5213148fb8582ed636f
 
 export default function App(): JSX.Element {
   const Stack = createNativeStackNavigator();
@@ -51,6 +68,7 @@ export default function App(): JSX.Element {
     );
   };
   return (
+<<<<<<< HEAD
     <NavigationContainer
       theme={{
         ...DefaultTheme,
@@ -68,5 +86,18 @@ export default function App(): JSX.Element {
         </Stack.Navigator>
       </ThemeProvider>
     </NavigationContainer>
+=======
+    <Provider store={store}>
+      <NavigationContainer>
+        <ThemeProvider>
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="TabNavigator" component={TabNavigator} />
+          <Stack.Screen name="Bienvenue" component={BienvenueScreen} />
+        </Stack.Navigator>
+        </ThemeProvider>
+      </NavigationContainer>
+    </Provider>
+
+>>>>>>> 3d8607e028b33a65760fd5213148fb8582ed636f
   );
 }
