@@ -16,7 +16,7 @@ export type { SelectProps, SelectOption } from './components/Select';
 export { Card } from './components/Card';
 export type { CardProps } from './components/Card';
 export type { IconProp } from './components/icon';
-export { ColorPalette, DEFAULT_PALETTE_GROUPS, BLUE_SHADES, YELLOW_SHADES } from './components/ColorPalette';
+export { ColorPalette, DEFAULT_PALETTE_GROUPS, BLUE_SHADES, YELLOW_SHADES, PURPLE_SHADES } from './components/ColorPalette';
 export type { ColorPaletteProps, PaletteColor, PaletteGroup } from './components/ColorPalette';
 export { PressableCard, PressableCardRow } from './components/PressableCard';
 export type { PressableCardProps, PressableCardSize, PressableCardWidth, PressableCardRowProps } from './components/PressableCard';

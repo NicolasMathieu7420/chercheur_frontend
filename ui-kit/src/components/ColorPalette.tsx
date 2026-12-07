@@ -71,6 +71,15 @@ export const YELLOW_SHADES: PaletteColor[] = [
   { name: 'yellow-800', value: '#7a5a06', label: 'Jaune ocre' },
 ];
 
+/** Cinq nuances de violet, du plus clair au plus foncé (valeurs fixes, identiques en clair et en sombre). */
+export const PURPLE_SHADES: PaletteColor[] = [
+  { name: 'purple-100', value: '#855AD6', label: 'Violet' },
+  { name: 'purple-300', value: '#846EA6', label: 'Violet rose' },
+  { name: 'purple-500', value: '#CFB0CF', label: 'Rose' },
+  { name: 'purple-800', value: '#9166A1', label: 'Violet clair' },
+  { name: 'purple-900', value: '#211545', label: 'Violet fonce' },
+];
+
 export const DEFAULT_PALETTE_GROUPS: PaletteGroup[] = [
   { title: 'Fonds', colors: ['bg', 'surface', 'surfaceSunken', 'overlay'] },
   { title: 'Texte', colors: ['text', 'textMuted'] },
