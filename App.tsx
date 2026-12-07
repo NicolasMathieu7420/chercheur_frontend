@@ -16,13 +16,18 @@ import CarteScreen from './screens/CarteScreen';
 
 import { FontAwesome6 } from '@expo/vector-icons';
 
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
+import user from './reducers/user';
 
+const store = configureStore({
+ reducer: {user},
+});
 
 export default function App(): JSX.Element {
 
   const Stack = createNativeStackNavigator();
   const Tab = createBottomTabNavigator();
-
 
   const TabNavigator = () => {
     return (
@@ -51,14 +56,16 @@ export default function App(): JSX.Element {
     );
   }
   return (
-    <NavigationContainer>
-      <ThemeProvider>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="TabNavigator" component={TabNavigator} />
-        <Stack.Screen name="Bienvenue" component={BienvenueScreen} />
-      </Stack.Navigator>
-      </ThemeProvider>
-    </NavigationContainer>
+    <Provider store={store}>
+      <NavigationContainer>
+        <ThemeProvider>
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="TabNavigator" component={TabNavigator} />
+          <Stack.Screen name="Bienvenue" component={BienvenueScreen} />
+        </Stack.Navigator>
+        </ThemeProvider>
+      </NavigationContainer>
+    </Provider>
 
   );
 }
