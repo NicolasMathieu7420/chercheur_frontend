@@ -7,21 +7,29 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ThemeProvider } from "./ui-kit/src";
-import HomeScreen from "./screens/HomeScreen";
+import { useFonts, Manrope_400Regular, Manrope_700Bold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
 
-import BienvenueScreen from './screens/BienvenueScreen';
+
+import HomeScreen from './screens/HomeScreen';
 import ExplorerScreen from './screens/ExplorerScreen';
 import CompteScreen from './screens/CompteScreen';
 import CarteScreen from './screens/CarteScreen';
+import LuneScreen from './screens/LuneScreen';
+import PlanetsScreen from './screens/PlanetsScreen';
+import ConstellationsScreen from './screens/ConstellationsScreen';
 
 import { FontAwesome6 } from '@expo/vector-icons';
+
+import {RootStackParamList} from './types'
 
 
 
 export default function App(): JSX.Element {
 
-  const Stack = createNativeStackNavigator();
+  const Stack = createNativeStackNavigator<RootStackParamList>();
   const Tab = createBottomTabNavigator();
+
+   const [fontsLoaded] = useFonts({ Manrope_400Regular, Manrope_700Bold });
 
 
   const TabNavigator = () => {
@@ -53,10 +61,13 @@ export default function App(): JSX.Element {
   return (
     <NavigationContainer>
       <ThemeProvider>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="TabNavigator" component={TabNavigator} />
-        <Stack.Screen name="Bienvenue" component={BienvenueScreen} />
-      </Stack.Navigator>
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="TabNavigator" component={TabNavigator} />
+          <Stack.Screen name="Home" component={HomeScreen} />
+          <Stack.Screen name="Lune" component={LuneScreen} />
+          <Stack.Screen name="Planets" component={PlanetsScreen} />
+          <Stack.Screen name="Constellations" component={ConstellationsScreen} />
+        </Stack.Navigator>
       </ThemeProvider>
     </NavigationContainer>
 
