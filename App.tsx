@@ -9,7 +9,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { ThemeProvider, palette } from "./ui-kit/src";
 import HomeScreen from "./screens/HomeScreen";
 import SignUpScreen from "./screens/SignUpScreen";
-
+import SignInScreen from "./screens/SignInScreen";
 import HomeScreenScreen from "./screens/HomeScreen";
 import ExplorerScreen from "./screens/ExplorerScreen";
 import CompteScreen from "./screens/CompteScreen";
@@ -66,6 +66,7 @@ export default function App(): JSX.Element {
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="SignUp" component={SignUpScreen} />
+            <Stack.Screen name="SignIn" component={SignInScreen} />
             <Stack.Screen name="TabNavigator" component={TabNavigator} />
           </Stack.Navigator>
         </ThemeProvider>
