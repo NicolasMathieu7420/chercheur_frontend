@@ -82,9 +82,12 @@ export default function App(): JSX.Element {
       >
         <ThemeProvider>
           <Stack.Navigator screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="TabNavigator" component={TabNavigator} />
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="SignUp" component={SignUpScreen} />
-            <Stack.Screen name="TabNavigator" component={TabNavigator} />
+            <Stack.Screen name="Planets" component={PlanetsScreen}/>
+            <Stack.Screen name="Constellations" component={ConstellationsScreen}/>
+            <Stack.Screen name="Lune" component={LuneScreen}/>
           </Stack.Navigator>
         </ThemeProvider>
       </NavigationContainer>

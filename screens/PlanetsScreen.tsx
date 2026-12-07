@@ -5,11 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Planets from '../components/planets';
 
 export default function PlanetsScreen() {
+
+    
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
       <Text>Les Planètes</Text>
       <View style={styles.line} />
-      <Planets/>
+      <Planets name={"Mercure"} />
     </View>
   );
 }
