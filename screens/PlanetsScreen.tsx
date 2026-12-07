@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     paddingTop: 20,
   },
   title: {
-    color: '#211545',
+    color: '845AD6',
     fontSize: 30,
     fontFamily: 'Manrope_800ExtraBold',
     textAlign: 'center',

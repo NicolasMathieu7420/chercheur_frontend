@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   },
   text: {
     color: '#211545',
-    fontSize: 15,
+    fontSize: 10,
     fontFamily: 'Manrope_400Regular',
   },
   carteCiel: {
