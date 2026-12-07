@@ -6,6 +6,9 @@ import React, { JSX } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { ThemeProvider } from "./ui-kit/src";
+import HomeScreen from "./screens/HomeScreen";
+
 import BienvenueScreen from './screens/BienvenueScreen';
 import ExplorerScreen from './screens/ExplorerScreen';
 import CompteScreen from './screens/CompteScreen';
@@ -49,20 +52,13 @@ export default function App(): JSX.Element {
   }
   return (
     <NavigationContainer>
+      <ThemeProvider>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="TabNavigator" component={TabNavigator} />
         <Stack.Screen name="Bienvenue" component={BienvenueScreen} />
       </Stack.Navigator>
+      </ThemeProvider>
     </NavigationContainer>
 
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
