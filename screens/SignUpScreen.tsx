@@ -1,14 +1,41 @@
 import React, { useState } from "react";
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { View, StyleSheet, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, Input, Button, useTheme } from "../ui-kit/src";
 
 export default function SignUpScreen() {
   const theme = useTheme();
-
+  const navigation =
+    useNavigation<NativeStackNavigationProp<{ SignIn: undefined }>>();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [usernameError, setUsernameError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const handleSignUp = () => {
+    if (username.trim() === "") {
+      setUsernameError("Le pseudo est obligatoire.");
+    } else {
+      setUsernameError("");
+    }
+
+    if (email.trim() === "") {
+      setEmailError("L'adresse e-mail est obligatoire.");
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setEmailError("L'adresse e-mail est invalide.");
+    } else {
+      setEmailError("");
+    }
+
+    if (password.trim() === "") {
+      setPasswordError("Le mot de passe est obligatoire.");
+    } else {
+      setPasswordError("");
+    }
+  };
 
   return (
     <SafeAreaView
@@ -18,7 +45,9 @@ export default function SignUpScreen() {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.back}>‹ Retour</Text>
+        <Text style={styles.back} onPress={() => navigation.goBack()}>
+          ‹ Retour
+        </Text>
 
         <Text variant="h2">Créer un compte</Text>
 
@@ -36,6 +65,7 @@ export default function SignUpScreen() {
             placeholder="Ton pseudo"
             value={username}
             onChangeText={setUsername}
+            error={usernameError}
             size="lg"
           />
 
@@ -44,6 +74,7 @@ export default function SignUpScreen() {
             placeholder="exemple@mail.fr"
             value={email}
             onChangeText={setEmail}
+            error={emailError}
             keyboardType="email-address"
             autoCapitalize="none"
             size="lg"
@@ -54,17 +85,23 @@ export default function SignUpScreen() {
             placeholder="Choisis un mot de passe"
             value={password}
             onChangeText={setPassword}
+            error={passwordError}
             secureTextEntry
             size="lg"
           />
         </View>
 
         <View style={styles.buttons}>
-          <Button fullWidth size="lg">
+          <Button fullWidth size="lg" onPress={handleSignUp}>
             Créer mon compte
           </Button>
 
-          <Text style={styles.footer}>Déjà un compte ? Se connecter</Text>
+          <Text
+            style={styles.footer}
+            onPress={() => navigation.navigate("SignIn")}
+          >
+            Déjà un compte ? Se connecter
+          </Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -102,7 +139,8 @@ const styles = StyleSheet.create({
   },
 
   buttons: {
-    marginTop: 40,
+    marginTop: "auto",
+    paddingTop: 40,
     gap: 24,
   },
 

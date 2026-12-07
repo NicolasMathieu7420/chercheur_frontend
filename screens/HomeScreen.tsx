@@ -7,8 +7,7 @@ import { Text, Button, useTheme } from "../ui-kit/src";
 
 export default function HomeScreen() {
   const theme = useTheme();
-  const navigation =
-    useNavigation<NativeStackNavigationProp<{ SignUp: undefined }>>();
+
   const [pictureUrl, setPictureUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -38,6 +37,13 @@ export default function HomeScreen() {
     })();
   }, []);
 
+  const navigation = useNavigation<
+    NativeStackNavigationProp<{
+      SignUp: undefined;
+      SignIn: undefined;
+      TabNavigator: undefined;
+    }>
+  >();
   return (
     <SafeAreaView
       style={[styles.container, { backgroundColor: theme.colors.bg }]}
@@ -70,7 +76,11 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.buttons}>
-          <Button fullWidth size="lg" >
+          <Button
+            fullWidth
+            size="lg"
+            onPress={() => navigation.navigate("TabNavigator")}
+          >
             Commencer à explorer
           </Button>
 
@@ -82,7 +92,11 @@ export default function HomeScreen() {
             Créer un compte
           </Button>
 
-          <Button fullWidth size="lg">
+          <Button
+            fullWidth
+            size="lg"
+            onPress={() => navigation.navigate("SignIn")}
+          >
             Se connecter
           </Button>
         </View>
@@ -104,7 +118,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: 24,
     paddingTop: 32,
-    paddingBottom: 24,
+    paddingBottom: 40,
   },
 
   separator: {
@@ -141,6 +155,7 @@ const styles = StyleSheet.create({
   buttons: {
     width: "100%",
     gap: 16,
+    marginTop: "auto",
   },
 
   footer: {

@@ -7,37 +7,27 @@ import { StatusBar } from "expo-status-bar";
 import { StyleSheet, Text, View } from "react-native";
 
 import { ThemeProvider, palette } from "./ui-kit/src";
-import { useFonts, Manrope_400Regular, Manrope_700Bold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
+import HomeScreen from "./screens/HomeScreen";
+import SignUpScreen from "./screens/SignUpScreen";
+import SignInScreen from "./screens/SignInScreen";
+import HomeScreenScreen from "./screens/HomeScreen";
+import ExplorerScreen from "./screens/ExplorerScreen";
+import CompteScreen from "./screens/CompteScreen";
+import CarteScreen from "./screens/CarteScreen";
 
-import { Provider } from 'react-redux';
-import { configureStore } from '@reduxjs/toolkit';
-import user from './reducers/user';
+import { FontAwesome6 } from "@expo/vector-icons";
 
-import HomeScreen from './screens/HomeScreen';
-import ExplorerScreen from './screens/ExplorerScreen';
-import CompteScreen from './screens/CompteScreen';
-import CarteScreen from './screens/CarteScreen';
-import LuneScreen from './screens/LuneScreen';
-import PlanetsScreen from './screens/PlanetsScreen';
-import ConstellationsScreen from './screens/ConstellationsScreen';
-import SignUpScreen from './screens/SignUpScreen';
-
-import { FontAwesome6 } from '@expo/vector-icons';
-
-import {RootStackParamList} from './types'
-
+import { Provider } from "react-redux";
+import { configureStore } from "@reduxjs/toolkit";
+import user from "./reducers/user";
 
 const store = configureStore({
- reducer: {user},
+  reducer: { user },
 });
 
 export default function App(): JSX.Element {
-
-  const Stack = createNativeStackNavigator<RootStackParamList>();
+  const Stack = createNativeStackNavigator();
   const Tab = createBottomTabNavigator();
-
-   const [fontsLoaded] = useFonts({ Manrope_400Regular, Manrope_700Bold });
-
 
   const TabNavigator = () => {
     return (
@@ -71,23 +61,14 @@ export default function App(): JSX.Element {
   };
   return (
     <Provider store={store}>
-      <NavigationContainer
-        theme={{
-          ...DefaultTheme,
-          colors: {
-            ...DefaultTheme.colors,
-            background: palette.light.bg,
-          },
-        }}
-      >
+      <NavigationContainer>
         <ThemeProvider>
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name="TabNavigator" component={TabNavigator} />
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="SignUp" component={SignUpScreen} />
-            <Stack.Screen name="Planets" component={PlanetsScreen}/>
-            <Stack.Screen name="Constellations" component={ConstellationsScreen}/>
-            <Stack.Screen name="Lune" component={LuneScreen}/>
+            <Stack.Screen name="SignIn" component={SignInScreen} />
+            <Stack.Screen name="TabNavigator" component={TabNavigator} />
           </Stack.Navigator>
         </ThemeProvider>
       </NavigationContainer>
