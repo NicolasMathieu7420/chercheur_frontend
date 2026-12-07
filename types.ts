@@ -1,5 +1,6 @@
 export type RootStackParamList = {
   Home: undefined;   
+  SignUp: undefined;
   TabNavigator: undefined;
   Lune: undefined;
   Planets: undefined;
