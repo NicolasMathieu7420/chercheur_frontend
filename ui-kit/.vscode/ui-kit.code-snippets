@@ -1,0 +1,44 @@
+{
+  "UI Kit — import": {
+    "scope": "typescriptreact,javascriptreact",
+    "prefix": "uiimport",
+    "body": ["import { ${1:Text, Button, useTheme} } from '${2:./ui-kit}';"],
+    "description": "Importer des composants du UI Kit"
+  },
+  "UI Kit — Button": {
+    "scope": "typescriptreact,javascriptreact",
+    "prefix": "uibutton",
+    "body": ["<Button variant=\"${1|primary,secondary,ghost,danger|}\" size=\"${2|md,sm,lg|}\" onPress={${3:() => {}}}>", "  ${4:Libellé}", "</Button>"],
+    "description": "Bouton du UI Kit"
+  },
+  "UI Kit — Text": {
+    "scope": "typescriptreact,javascriptreact",
+    "prefix": "uitext",
+    "body": ["<Text variant=\"${1|body,display,h1,h2,h3,bodyLg,bodySm,label,caption,code|}\">${2}</Text>"],
+    "description": "Texte du UI Kit"
+  },
+  "UI Kit — Input": {
+    "scope": "typescriptreact,javascriptreact",
+    "prefix": "uiinput",
+    "body": ["<Input", "  label=\"${1:Libellé}\"", "  placeholder=\"${2}\"", "  value={${3:value}}", "  onChangeText={${4:setValue}}", "  error={${5:undefined}}", "/>"],
+    "description": "Champ de saisie du UI Kit"
+  },
+  "UI Kit — Select": {
+    "scope": "typescriptreact,javascriptreact",
+    "prefix": "uiselect",
+    "body": ["<Select", "  label=\"${1:Libellé}\"", "  value={${2:value}}", "  onChange={${3:setValue}}", "  options={[${4:'A', 'B'}]}", "/>"],
+    "description": "Liste de choix du UI Kit"
+  },
+  "UI Kit — Card": {
+    "scope": "typescriptreact,javascriptreact",
+    "prefix": "uicard",
+    "body": ["<Card variant=\"${1|outlined,elevated,filled|}\" title=\"${2:Titre}\" subtitle=\"${3}\">", "  ${4:Contenu}", "</Card>"],
+    "description": "Carte du UI Kit"
+  },
+  "UI Kit — styles themés": {
+    "scope": "typescriptreact,javascriptreact",
+    "prefix": "uistyles",
+    "body": ["const styles = useThemedStyles((t) => ({", "  ${1:container}: { backgroundColor: t.colors.${2:surface}, padding: t.spacing[${3:4}], borderRadius: t.radius.${4:lg} },", "}));"],
+    "description": "Styles qui suivent le thème clair/sombre"
+  }
+}
