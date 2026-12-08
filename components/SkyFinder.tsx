@@ -3,7 +3,7 @@
 //   npx expo install expo-camera expo-sensors expo-location react-native-svg
 //   npm install astronomy-engine
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView, useWindowDimensions, TouchableOpacity } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -140,6 +140,9 @@ export default function SkyFinder() {
       </Svg>
 
       <View style={styles.topPanel}>
+        <TouchableOpacity onPress={() => navigation.goBack()} >
+                        <FontAwesome6 name='circle-arrow-left' color='#B46EA6' size={28} />
+                    </TouchableOpacity>
         <Pressable style={styles.calibButton} onPress={() => navigation.navigate('Calibration')} hitSlop={8}>
           <FontAwesome6 name="compass" size={16} color="white" />
           <Text style={styles.calibButtonText}>Calibrer</Text>
