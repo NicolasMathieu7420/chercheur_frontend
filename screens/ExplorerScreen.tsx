@@ -31,7 +31,7 @@ export default function ExplorerScreen(): JSX.Element {
           <Text style={styles.text}>Depuis l'Antiquité, les hommes relient les étoiles pour dessiner des figures dans le ciel : découvrez les 88 constellations.</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.carteCiel}>
+        <TouchableOpacity style={styles.carteCiel} onPress={() => navigation.navigate('Carte')}>
           <Text style={styles.subtitle}>Ouvrir la carte du ciel</Text>
         </TouchableOpacity>
       </View>

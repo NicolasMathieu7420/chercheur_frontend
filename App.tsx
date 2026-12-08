@@ -75,6 +75,8 @@ export default function App(): JSX.Element {
             <Stack.Screen name="Constellations" component={ConstellationsScreen}/>
             <Stack.Screen name="Lune" component={LuneScreen}/>
             <Stack.Screen name="Detail" component={DetailPlanetScreen}/>
+            <Stack.Screen name="Explorer" component={ExplorerScreen}/>
+            <Stack.Screen name="Carte" component={CarteScreen}/>
           </Stack.Navigator>
         </ThemeProvider>
       </NavigationContainer>

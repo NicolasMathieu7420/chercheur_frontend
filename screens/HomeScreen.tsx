@@ -79,7 +79,7 @@ export default function HomeScreen() {
           <Button
             fullWidth
             size="lg"
-            onPress={() => navigation.navigate("TabNavigator")}
+            onPress={() => navigation.navigate("Explorer")}
           >
             Commencer à explorer
           </Button>
