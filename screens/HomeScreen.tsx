@@ -4,6 +4,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { View, StyleSheet, ScrollView, Image } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, Button, useTheme } from "../ui-kit/src";
+import type { RootStackParamList } from "../types";
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -37,13 +38,7 @@ export default function HomeScreen() {
     })();
   }, []);
 
-  const navigation = useNavigation<
-    NativeStackNavigationProp<{
-      SignUp: undefined;
-      SignIn: undefined;
-      TabNavigator: undefined;
-    }>
-  >();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   return (
     <SafeAreaView
       style={[styles.container, { backgroundColor: theme.colors.bg }]}

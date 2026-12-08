@@ -15,7 +15,8 @@ export default function ExplorerScreen(): JSX.Element {
       <View style={styles.container}>
         <Text style={styles.title}>Que veux-tu explorer ?</Text>
         <View style={styles.line} />
-
+      
+      <View style={styles.menuCard}>
         <TouchableOpacity style={styles.card} onPress={() => navigation.navigate('Lune')}>
           <Text style={styles.subtitle}>La Lune</Text>
           <Text style={styles.text}>Notre fidèle voisine change de visage chaque soir : suivez ses phases, ses cratères et ses secrets pour mieux l'observer.</Text>
@@ -31,9 +32,11 @@ export default function ExplorerScreen(): JSX.Element {
           <Text style={styles.text}>Depuis l'Antiquité, les hommes relient les étoiles pour dessiner des figures dans le ciel : découvrez les 88 constellations.</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.carteCiel}>
+        <TouchableOpacity style={styles.carteCiel} onPress={() => navigation.navigate('Carte')}>
           <Text style={styles.subtitle}>Ouvrir la carte du ciel</Text>
         </TouchableOpacity>
+      </View>
+
       </View>
       <StatusBar style="auto" />
     </SafeAreaView>
@@ -52,28 +55,34 @@ const styles = StyleSheet.create({
     fontSize: 30,
     fontFamily: 'Manrope_800ExtraBold',
     textAlign: 'center',
+    marginTop: 30,
   },
   line: {
     height: 1,
     backgroundColor: '#211545',
     marginVertical: 16,
   },
+  menuCard: {
+    alignItems: 'center', 
+    margin: 10,
+    marginTop: 40,
+  },
   card: {
-    backgroundColor: '#845AD6',
+    backgroundColor: '#211545',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#211545',
+    borderColor: '#e1daee',
     padding: 16,
     marginBottom: 16,
   },
   subtitle: {
-    color: '#211545',
+    color: '#e1daee',
     fontSize: 18,
     fontFamily: 'Manrope_700Bold',
     marginBottom: 6,
   },
   text: {
-    color: '#211545',
+    color: '#e1daee',
     fontSize: 10,
     fontFamily: 'Manrope_400Regular',
   },
@@ -81,10 +90,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     alignItems: 'center',
     marginTop: 20,
-    backgroundColor: '#845AD6',
+    backgroundColor: '#211545',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#211545',
+    borderColor: '#e1daee',
     padding: 16,
     marginBottom: 16,
   }
