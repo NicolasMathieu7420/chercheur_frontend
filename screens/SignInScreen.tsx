@@ -12,7 +12,23 @@ export default function SignInScreen() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const handleSignIn = () => {
+    if (email.trim() === "") {
+      setEmailError("L'adresse e-mail est obligatoire.");
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setEmailError("L'adresse e-mail est invalide.");
+    } else {
+      setEmailError("");
+    }
 
+    if (password.trim() === "") {
+      setPasswordError("Le mot de passe est obligatoire.");
+    } else {
+      setPasswordError("");
+    }
+  };
   return (
     <SafeAreaView
       style={[styles.container, { backgroundColor: theme.colors.bg }]}
@@ -41,6 +57,7 @@ export default function SignInScreen() {
             placeholder="exemple@mail.fr"
             value={email}
             onChangeText={setEmail}
+            error={emailError}
             keyboardType="email-address"
             autoCapitalize="none"
             size="lg"
@@ -51,6 +68,7 @@ export default function SignInScreen() {
             placeholder="Ton mot de passe"
             value={password}
             onChangeText={setPassword}
+            error={passwordError}
             secureTextEntry
             size="lg"
           />
@@ -59,7 +77,7 @@ export default function SignInScreen() {
         <Text style={styles.forgotPassword}>Mot de passe oublié ?</Text>
 
         <View style={styles.buttons}>
-          <Button fullWidth size="lg">
+          <Button fullWidth size="lg" onPress={handleSignIn}>
             Se connecter
           </Button>
 

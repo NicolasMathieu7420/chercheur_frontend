@@ -32,6 +32,16 @@ export default function SignUpScreen() {
 
     if (password.trim() === "") {
       setPasswordError("Le mot de passe est obligatoire.");
+    } else if (password.length < 8) {
+      setPasswordError("Le mot de passe doit contenir au moins 8 caractères.");
+    } else if (!/[A-Z]/.test(password)) {
+      setPasswordError("Le mot de passe doit contenir une majuscule.");
+    } else if (!/[a-z]/.test(password)) {
+      setPasswordError("Le mot de passe doit contenir une minuscule.");
+    } else if (!/[0-9]/.test(password)) {
+      setPasswordError("Le mot de passe doit contenir un chiffre.");
+    } else if (!/[^a-zA-Z0-9\s]/.test(password)) {
+      setPasswordError("Le mot de passe doit contenir un caractère spécial.");
     } else {
       setPasswordError("");
     }

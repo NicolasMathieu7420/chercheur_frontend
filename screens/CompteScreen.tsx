@@ -1,16 +1,35 @@
 import React from "react";
+import { useNavigation } from "@react-navigation/native";
+import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import { View, StyleSheet, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, Button, useTheme } from "../ui-kit/src";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import type { UserState } from "../reducers/user";
+import { resetUser } from "../reducers/user";
 
 export default function CompteScreen() {
   const theme = useTheme();
+  const dispatch = useDispatch();
+
+  const navigation = useNavigation<
+    BottomTabNavigationProp<{
+      Explorer: undefined;
+      Carte: undefined;
+      Compte: undefined;
+    }>
+  >();
   const user = useSelector((state: { user: UserState }) => state.user.value);
 
   const username = user.username || "Visiteur";
+  const handleLogout = () => {
+    dispatch(resetUser());
 
+    navigation.getParent()?.reset({
+      index: 0,
+      routes: [{ name: "Home" }],
+    });
+  };
   return (
     <SafeAreaView
       edges={["top", "left", "right"]}
@@ -54,11 +73,15 @@ export default function CompteScreen() {
         </View>
 
         <View style={styles.buttons}>
-          <Button fullWidth size="lg">
+          <Button
+            fullWidth
+            size="lg"
+            onPress={() => navigation.navigate("Explorer")}
+          >
             Explorer le ciel
           </Button>
 
-          <Button fullWidth size="lg">
+          <Button fullWidth size="lg" onPress={handleLogout}>
             Se déconnecter
           </Button>
         </View>
