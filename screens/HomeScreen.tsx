@@ -15,7 +15,9 @@ export default function HomeScreen() {
     (async () => {
       try {
         // 1. Get the API key from our backend
-        const keyResponse = await fetch("http://192.168.1.11:3000/keys/nasaAPOD");
+        const keyResponse = await fetch(
+          "http://192.168.1.11:3000/keys/nasaAPOD",
+        );
         const keyData = await keyResponse.json();
         const nasaAPOD: string = keyData.key ?? "";
 
@@ -26,7 +28,7 @@ export default function HomeScreen() {
 
         // 2. Use the key to get the picture
         const response = await fetch(
-          `https://science.nasa.gov/wp-json/wp/v2/apod-basic/?api_key=${nasaAPOD}&count=1`
+          `https://science.nasa.gov/wp-json/wp/v2/apod-basic/?api_key=${nasaAPOD}&count=1`,
         );
         const data = await response.json();
         if (Array.isArray(data) && data[0]?.hdurl) {
@@ -38,7 +40,8 @@ export default function HomeScreen() {
     })();
   }, []);
 
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   return (
     <SafeAreaView
       style={[styles.container, { backgroundColor: theme.colors.bg }]}
@@ -129,6 +132,7 @@ const styles = StyleSheet.create({
   },
 
   title: {
+    width: "100%",
     textAlign: "center",
   },
 

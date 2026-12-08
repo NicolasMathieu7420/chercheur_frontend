@@ -168,7 +168,7 @@ export default function SignUpScreen() {
             <FontAwesome6
               name="circle-arrow-left"
               size={28}
-              color={theme.colors.text}
+              color={theme.colors.tabBar}
             />
           </TouchableOpacity>
 
