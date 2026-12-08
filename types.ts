@@ -7,4 +7,6 @@ export type RootStackParamList = {
   Constellations: undefined;
   Detail: {planet: any}
   Explorer: undefined;
+  Carte: undefined;
+  Calibration: undefined;
 };
