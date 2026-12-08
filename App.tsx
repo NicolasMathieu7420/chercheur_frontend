@@ -14,6 +14,7 @@ import HomeScreenScreen from "./screens/HomeScreen";
 import ExplorerScreen from "./screens/ExplorerScreen";
 import CompteScreen from "./screens/CompteScreen";
 import CarteScreen from "./screens/CarteScreen";
+import ConstellationsScreen from "./screens/ConstellationsScreen";
 
 import { FontAwesome6 } from "@expo/vector-icons";
 
@@ -64,11 +65,11 @@ export default function App(): JSX.Element {
       <NavigationContainer>
         <ThemeProvider>
           <Stack.Navigator screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="TabNavigator" component={TabNavigator} />
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="SignUp" component={SignUpScreen} />
             <Stack.Screen name="SignIn" component={SignInScreen} />
             <Stack.Screen name="TabNavigator" component={TabNavigator} />
+            <Stack.Screen name="Constellations" component={ConstellationsScreen} />
           </Stack.Navigator>
         </ThemeProvider>
       </NavigationContainer>

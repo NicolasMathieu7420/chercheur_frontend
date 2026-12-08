@@ -71,8 +71,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   picture: {
+    height: 260,
     width: '100%',
-    height: 180,
   },
   infos: {
     paddingHorizontal: 16,
@@ -81,7 +81,6 @@ const styles = StyleSheet.create({
   },
   listBox: {
     flex: 1,
-    borderWidth: 2,
     marginHorizontal: 8,
   },
   list: {
