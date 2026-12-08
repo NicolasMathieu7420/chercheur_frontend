@@ -4,17 +4,17 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { View, StyleSheet, ScrollView, Image } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, Button, useTheme } from "../ui-kit/src";
+import { RootStackParamList } from '../types';
 
 export default function HomeScreen() {
   const theme = useTheme();
-
   const [pictureUrl, setPictureUrl] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
       try {
         // 1. Get the API key from our backend
-        const keyResponse = await fetch("http://192.168.1.11:3000/keys/nasaAPOD");
+        const keyResponse = await fetch("http://192.168.1.23:3000/keys/nasaAPOD");
         const keyData = await keyResponse.json();
         const nasaAPOD: string = keyData.key ?? "";
 
@@ -37,13 +37,8 @@ export default function HomeScreen() {
     })();
   }, []);
 
-  const navigation = useNavigation<
-    NativeStackNavigationProp<{
-      SignUp: undefined;
-      SignIn: undefined;
-      TabNavigator: undefined;
-    }>
-  >();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   return (
     <SafeAreaView
       style={[styles.container, { backgroundColor: theme.colors.bg }]}
@@ -79,7 +74,7 @@ export default function HomeScreen() {
           <Button
             fullWidth
             size="lg"
-            onPress={() => navigation.navigate("Explorer")}
+            onPress={() => navigation.navigate("TabNavigator")}
           >
             Commencer à explorer
           </Button>

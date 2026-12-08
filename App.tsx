@@ -17,6 +17,7 @@ import LuneScreen from './screens/LuneScreen';
 import PlanetsScreen from './screens/PlanetsScreen';
 import DetailPlanetScreen from './screens/DetailPlanetScreen';
 import CalibrationScreen from './screens/CalibrationScreen';
+import PhaseMoonScreen from './screens/PhaseMoonScreen'
 
 import { RootStackParamList } from './types'
 
@@ -44,6 +45,7 @@ export default function App(): JSX.Element {
         <Stack.Screen name="Constellations" component={ConstellationsScreen} />
         <Stack.Screen name="Lune" component={LuneScreen} />
         <Stack.Screen name="Detail" component={DetailPlanetScreen} />
+        <Stack.Screen name="Phase" component={PhaseMoonScreen}/>
       </Stack.Navigator>
     );
   };
@@ -86,11 +88,8 @@ export default function App(): JSX.Element {
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="SignUp" component={SignUpScreen} />
-            <Stack.Screen name="Planets" component={PlanetsScreen}/>
-            <Stack.Screen name="Constellations" component={ConstellationsScreen}/>
-            <Stack.Screen name="Lune" component={LuneScreen}/>
-            <Stack.Screen name="Detail" component={DetailPlanetScreen}/>
-            <Stack.Screen name="Explorer" component={ExplorerScreen}/>
+            <Stack.Screen name="SignIn" component={SignInScreen} />
+            <Stack.Screen name="TabNavigator" component={TabNavigator} />
             <Stack.Screen name="Carte" component={CarteScreen}/>
             <Stack.Screen name="Calibration" component={CalibrationScreen}/>
           </Stack.Navigator>
