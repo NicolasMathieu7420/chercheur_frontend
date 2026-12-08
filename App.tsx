@@ -21,7 +21,7 @@ import LuneScreen from './screens/LuneScreen';
 import PlanetsScreen from './screens/PlanetsScreen';
 import ConstellationsScreen from './screens/ConstellationsScreen';
 import SignUpScreen from './screens/SignUpScreen';
-
+import DetailPlanetScreen from './screens/DetailPlanetScreen';
 import { FontAwesome6 } from '@expo/vector-icons';
 
 import {RootStackParamList} from './types'
@@ -88,6 +88,7 @@ export default function App(): JSX.Element {
             <Stack.Screen name="Planets" component={PlanetsScreen}/>
             <Stack.Screen name="Constellations" component={ConstellationsScreen}/>
             <Stack.Screen name="Lune" component={LuneScreen}/>
+            <Stack.Screen name="Detail" component={DetailPlanetScreen}/>
           </Stack.Navigator>
         </ThemeProvider>
       </NavigationContainer>
