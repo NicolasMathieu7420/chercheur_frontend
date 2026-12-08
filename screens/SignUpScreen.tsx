@@ -1,50 +1,143 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { View, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { Text, Input, Button, useTheme } from "../ui-kit/src";
+import { useDispatch } from "react-redux";
+import { updateUser } from "../reducers/user";
+import type { RootStackParamList } from "../types";
 
 export default function SignUpScreen() {
   const theme = useTheme();
+  const dispatch = useDispatch();
   const navigation =
-    useNavigation<NativeStackNavigationProp<{ SignIn: undefined }>>();
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [usernameError, setUsernameError] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
-  const handleSignUp = () => {
+  const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submissionLock = useRef(false);
+  const handleSignUp = async () => {
+    if (submissionLock.current) {
+      return;
+    }
+    let isValid = true;
+    setServerError("");
+
     if (username.trim() === "") {
       setUsernameError("Le pseudo est obligatoire.");
+      isValid = false;
     } else {
       setUsernameError("");
     }
 
     if (email.trim() === "") {
       setEmailError("L'adresse e-mail est obligatoire.");
+      isValid = false;
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setEmailError("L'adresse e-mail est invalide.");
+      isValid = false;
     } else {
       setEmailError("");
     }
 
     if (password.trim() === "") {
       setPasswordError("Le mot de passe est obligatoire.");
+      isValid = false;
     } else if (password.length < 8) {
       setPasswordError("Le mot de passe doit contenir au moins 8 caractères.");
+      isValid = false;
+    } else if (/[\uD800-\uDFFF]/u.test(password)) {
+      setPasswordError("Le mot de passe contient un caractère invalide.");
+      isValid = false;
+    } else if (
+      encodeURIComponent(password).replace(/%[0-9A-F]{2}/g, "x").length > 72
+    ) {
+      setPasswordError("Le mot de passe ne doit pas dépasser 72 octets.");
+      isValid = false;
     } else if (!/[A-Z]/.test(password)) {
       setPasswordError("Le mot de passe doit contenir une majuscule.");
+      isValid = false;
     } else if (!/[a-z]/.test(password)) {
       setPasswordError("Le mot de passe doit contenir une minuscule.");
+      isValid = false;
     } else if (!/[0-9]/.test(password)) {
       setPasswordError("Le mot de passe doit contenir un chiffre.");
+      isValid = false;
     } else if (!/[^a-zA-Z0-9\s]/.test(password)) {
       setPasswordError("Le mot de passe doit contenir un caractère spécial.");
+      isValid = false;
     } else {
       setPasswordError("");
+    }
+    if (!isValid) {
+      return;
+    }
+    submissionLock.current = true;
+    setIsSubmitting(true);
+    try {
+      const response = await fetch(
+        `${process.env.EXPO_PUBLIC_API_URL}/users/signup`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            username: username.trim(),
+            email: email.trim().toLowerCase(),
+            password: password,
+          }),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.result) {
+        if (data.error === "User already exists") {
+          setEmailError("Cette adresse e-mail est déjà utilisée.");
+        } else if (data.error === "Invalid email") {
+          setEmailError("L'adresse e-mail est invalide.");
+        } else if (data.error === "Invalid password") {
+          setPasswordError("Le mot de passe ne respecte pas les conditions.");
+        } else {
+          setServerError("Impossible de créer le compte. Réessaie plus tard.");
+        }
+
+        return;
+      }
+
+      console.log("Inscription réussie :", data.result);
+      dispatch(
+        updateUser({
+          username: data.username,
+          email: data.email,
+          token: data.token,
+          userID: data.userID,
+        }),
+      );
+      navigation.reset({
+        index: 0,
+        routes: [
+          {
+            name: "TabNavigator",
+            params: { screen: "Compte" },
+          },
+        ],
+      });
+    } catch (error) {
+      setServerError(
+        "Impossible de communiquer avec le serveur. Réessaie plus tard.",
+      );
+    } finally {
+      submissionLock.current = false;
+      setIsSubmitting(false);
     }
   };
 
@@ -111,7 +204,17 @@ export default function SignUpScreen() {
         </View>
 
         <View style={styles.buttons}>
-          <Button fullWidth size="lg" onPress={handleSignUp}>
+          {serverError !== "" && (
+            <Text style={{ color: theme.colors.text, textAlign: "center" }}>
+              {serverError}
+            </Text>
+          )}
+          <Button
+            fullWidth
+            size="lg"
+            onPress={handleSignUp}
+            loading={isSubmitting}
+          >
             Créer mon compte
           </Button>
 
