@@ -1,12 +1,42 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { View, StyleSheet, ScrollView } from "react-native";
+import { View, StyleSheet, ScrollView, Image } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, Button, useTheme } from "../ui-kit/src";
 
 export default function HomeScreen() {
   const theme = useTheme();
+
+  const [pictureUrl, setPictureUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        // 1. Get the API key from our backend
+        const keyResponse = await fetch("http://192.168.1.11:3000/keys/nasaAPOD");
+        const keyData = await keyResponse.json();
+        const nasaAPOD: string = keyData.key ?? "";
+
+        if (!keyData.result || nasaAPOD === "") {
+          console.error("NASA API key not available");
+          return;
+        }
+
+        // 2. Use the key to get the picture
+        const response = await fetch(
+          `https://science.nasa.gov/wp-json/wp/v2/apod-basic/?api_key=${nasaAPOD}&count=1`
+        );
+        const data = await response.json();
+        if (Array.isArray(data) && data[0]?.hdurl) {
+          setPictureUrl(data[0].hdurl);
+        }
+      } catch (error) {
+        console.error("get NASA picture failed", error);
+      }
+    })();
+  }, []);
+
   const navigation = useNavigation<
     NativeStackNavigationProp<{
       SignUp: undefined;
@@ -30,21 +60,15 @@ export default function HomeScreen() {
             {"CHASSEUR\nD'ÉTOILES"}
           </Text>
 
-          <View style={{ position: "relative" }}>
-            <Text
-              style={[
-                styles.star,
-                {
-                  color: theme.colors.star,
-                  position: "absolute",
-                },
-              ]}
-            >
-              ★
-            </Text>
-
-            <Text style={[styles.star, { color: theme.colors.text }]}>☆</Text>
-          </View>
+          {pictureUrl ? (
+            <Image
+              source={{ uri: pictureUrl }}
+              style={[styles.picture, { borderRadius: theme.radius.md }]}
+              resizeMode="cover"
+            />
+          ) : (
+            <View style={styles.picture} />
+          )}
 
           <Text variant="bodyLg" style={styles.centeredText}>
             Découvre le ciel à ton rythme.
@@ -117,6 +141,11 @@ const styles = StyleSheet.create({
     fontSize: 90,
     lineHeight: 105,
     textAlign: "center",
+  },
+
+  picture: {
+    width: "100%",
+    height: 105,
   },
 
   centeredText: {
