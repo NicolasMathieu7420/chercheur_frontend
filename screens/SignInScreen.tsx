@@ -1,7 +1,14 @@
 import React, { useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { View, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { Text, Input, Button, useTheme } from "../ui-kit/src";
@@ -34,70 +41,75 @@ export default function SignInScreen() {
     <SafeAreaView
       style={[styles.container, { backgroundColor: theme.colors.bg }]}
     >
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <TouchableOpacity
-          style={styles.back}
-          onPress={() => navigation.goBack()}
-          accessibilityLabel="Retour"
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
         >
-          <FontAwesome6
-            name="circle-arrow-left"
-            size={28}
-            color={theme.colors.text}
-          />
-        </TouchableOpacity>
-
-        <Text variant="h2">Se connecter</Text>
-
-        <View
-          style={[styles.separator, { backgroundColor: theme.colors.border }]}
-        />
-
-        <Text variant="bodyLg" style={styles.description}>
-          Retrouve ton compte et enregistre tes prochains scores.
-        </Text>
-
-        <View style={styles.form}>
-          <Input
-            label="Adresse e-mail"
-            placeholder="exemple@mail.fr"
-            value={email}
-            onChangeText={setEmail}
-            error={emailError}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            size="lg"
-          />
-
-          <Input
-            label="Mot de passe"
-            placeholder="Ton mot de passe"
-            value={password}
-            onChangeText={setPassword}
-            error={passwordError}
-            secureTextEntry
-            size="lg"
-          />
-        </View>
-
-        <Text style={styles.forgotPassword}>Mot de passe oublié ?</Text>
-
-        <View style={styles.buttons}>
-          <Button fullWidth size="lg" onPress={handleSignIn}>
-            Se connecter
-          </Button>
-
-          <Text
-            style={styles.footer}
-            onPress={() => navigation.navigate("SignUp")}
+          <TouchableOpacity
+            style={styles.back}
+            onPress={() => navigation.goBack()}
+            accessibilityLabel="Retour"
           >
-            Créer un compte
+            <FontAwesome6
+              name="circle-arrow-left"
+              size={28}
+              color={theme.colors.text}
+            />
+          </TouchableOpacity>
+
+          <Text variant="h2">Se connecter</Text>
+
+          <View
+            style={[styles.separator, { backgroundColor: theme.colors.border }]}
+          />
+
+          <Text variant="bodyLg" style={styles.description}>
+            Retrouve ton compte et enregistre tes prochains scores.
           </Text>
-        </View>
-      </ScrollView>
+
+          <View style={styles.form}>
+            <Input
+              label="Adresse e-mail"
+              placeholder="exemple@mail.fr"
+              value={email}
+              onChangeText={setEmail}
+              error={emailError}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              size="lg"
+            />
+
+            <Input
+              label="Mot de passe"
+              placeholder="Ton mot de passe"
+              value={password}
+              onChangeText={setPassword}
+              error={passwordError}
+              secureTextEntry
+              size="lg"
+            />
+          </View>
+
+          <Text style={styles.forgotPassword}>Mot de passe oublié ?</Text>
+
+          <View style={styles.buttons}>
+            <Button fullWidth size="lg" onPress={handleSignIn}>
+              Se connecter
+            </Button>
+
+            <Text
+              style={styles.footer}
+              onPress={() => navigation.navigate("SignUp")}
+            >
+              Créer un compte
+            </Text>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
