@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import {
@@ -12,31 +12,115 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { Text, Input, Button, useTheme } from "../ui-kit/src";
+import { useDispatch } from "react-redux";
+import { updateUser } from "../reducers/user";
+import type { RootStackParamList } from "../types";
 
 export default function SignInScreen() {
   const theme = useTheme();
+  const dispatch = useDispatch();
   const navigation =
-    useNavigation<NativeStackNavigationProp<{ SignUp: undefined }>>();
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
-  const handleSignIn = () => {
+  const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submissionLock = useRef(false);
+
+  const handleSignIn = async () => {
+    if (submissionLock.current) {
+      return;
+    }
+
+    let isValid = true;
+    setServerError("");
+
     if (email.trim() === "") {
       setEmailError("L'adresse e-mail est obligatoire.");
+      isValid = false;
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setEmailError("L'adresse e-mail est invalide.");
+      isValid = false;
     } else {
       setEmailError("");
     }
 
     if (password.trim() === "") {
       setPasswordError("Le mot de passe est obligatoire.");
+      isValid = false;
     } else {
       setPasswordError("");
     }
+
+    if (!isValid) {
+      return;
+    }
+
+    submissionLock.current = true;
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch(
+        `${process.env.EXPO_PUBLIC_API_URL}/users/signin`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email: email.trim().toLowerCase(),
+            password: password,
+          }),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.result) {
+        if (data.error === "Invalid email") {
+          setEmailError("L'adresse e-mail est invalide.");
+        } else if (data.error === "Invalid email or password") {
+          setPasswordError("Adresse e-mail ou mot de passe incorrect.");
+        } else {
+          setServerError("Impossible de se connecter. Réessaie plus tard.");
+        }
+
+        return;
+      }
+
+      console.log("Connexion réussie :", data.result);
+
+      dispatch(
+        updateUser({
+          username: data.username,
+          email: data.email,
+          token: data.token,
+          userID: data.userID,
+        }),
+      );
+
+      navigation.reset({
+        index: 0,
+        routes: [
+          {
+            name: "TabNavigator",
+            params: { screen: "Compte" },
+          },
+        ],
+      });
+    } catch (error) {
+      setServerError(
+        "Impossible de communiquer avec le serveur. Réessaie plus tard.",
+      );
+    } finally {
+      submissionLock.current = false;
+      setIsSubmitting(false);
+    }
   };
+
   return (
     <SafeAreaView
       style={[styles.container, { backgroundColor: theme.colors.bg }]}
@@ -97,7 +181,18 @@ export default function SignInScreen() {
           <Text style={styles.forgotPassword}>Mot de passe oublié ?</Text>
 
           <View style={styles.buttons}>
-            <Button fullWidth size="lg" onPress={handleSignIn}>
+            {serverError !== "" && (
+              <Text style={{ color: theme.colors.text, textAlign: "center" }}>
+                {serverError}
+              </Text>
+            )}
+
+            <Button
+              fullWidth
+              size="lg"
+              onPress={handleSignIn}
+              loading={isSubmitting}
+            >
               Se connecter
             </Button>
 
