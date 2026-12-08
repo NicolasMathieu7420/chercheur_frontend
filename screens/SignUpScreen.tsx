@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { View, StyleSheet, ScrollView } from "react-native";
+import { View, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { FontAwesome6 } from "@expo/vector-icons";
 import { Text, Input, Button, useTheme } from "../ui-kit/src";
 
 export default function SignUpScreen() {
@@ -55,9 +56,17 @@ export default function SignUpScreen() {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.back} onPress={() => navigation.goBack()}>
-          ‹ Retour
-        </Text>
+        <TouchableOpacity
+          style={styles.back}
+          onPress={() => navigation.goBack()}
+          accessibilityLabel="Retour"
+        >
+          <FontAwesome6
+            name="circle-arrow-left"
+            size={28}
+            color={theme.colors.text}
+          />
+        </TouchableOpacity>
 
         <Text variant="h2">Créer un compte</Text>
 
