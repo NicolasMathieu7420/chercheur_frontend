@@ -1,16 +1,35 @@
 import React from "react";
-import { View, StyleSheet, ScrollView } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
+import { View, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, Button, useTheme } from "../ui-kit/src";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import type { UserState } from "../reducers/user";
+import { resetUser } from "../reducers/user";
 
 export default function CompteScreen() {
   const theme = useTheme();
+  const dispatch = useDispatch();
+
+  const navigation = useNavigation<
+    BottomTabNavigationProp<{
+      Explorer: undefined;
+      Carte: undefined;
+      Compte: undefined;
+    }>
+  >();
   const user = useSelector((state: { user: UserState }) => state.user.value);
 
   const username = user.username || "Visiteur";
+  const handleLogout = () => {
+    dispatch(resetUser());
 
+    navigation.getParent()?.reset({
+      index: 0,
+      routes: [{ name: "Home" }],
+    });
+  };
   return (
     <SafeAreaView
       edges={["top", "left", "right"]}
@@ -45,22 +64,54 @@ export default function CompteScreen() {
             { backgroundColor: theme.colors.primarySoft },
           ]}
         >
-          <Text variant="h3">Mes résultats</Text>
-
-          <Text variant="body">
-            Aucun quiz enregistré pour l'instant. Commence par découvrir un
-            thème.
-          </Text>
+          {user.token ? (
+            <>
+              <Text variant="h3">Mes résultats</Text>
+              <Text variant="body">
+                Aucun quiz enregistré pour l'instant. Commence par découvrir un
+                thème.
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text variant="body">
+                Teste tes connaissances sur la Lune, les planètes et les
+                constellations.
+              </Text>
+              <TouchableOpacity
+                style={{
+                  backgroundColor: theme.colors.primary,
+                  borderRadius: 10,
+                  padding: 14,
+                  alignItems: "center",
+                }}
+              >
+                <Text>Faire un quiz</Text>
+              </TouchableOpacity>
+            </>
+          )}
         </View>
 
         <View style={styles.buttons}>
-          <Button fullWidth size="lg">
-            Explorer le ciel
-          </Button>
+          <TouchableOpacity
+            onPress={() => navigation.navigate("Explorer")}
+            style={{
+              backgroundColor: theme.colors.primary,
+              borderRadius: 10,
+              height: 80,
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+            accessibilityRole="button"
+          >
+            <Text variant="bodyLg">Explorer le ciel</Text>
+          </TouchableOpacity>
 
-          <Button fullWidth size="lg">
-            Se déconnecter
-          </Button>
+          {user.token && (
+            <Button fullWidth size="lg" onPress={handleLogout}>
+              Se déconnecter
+            </Button>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -107,11 +158,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 20,
     gap: 12,
+    marginTop: 40,
   },
 
   buttons: {
     marginTop: "auto",
     paddingTop: 40,
+    marginBottom: 40,
     gap: 16,
   },
 });

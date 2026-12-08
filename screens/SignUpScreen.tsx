@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { View, StyleSheet, ScrollView } from "react-native";
+import { View, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { FontAwesome6 } from "@expo/vector-icons";
 import { Text, Input, Button, useTheme } from "../ui-kit/src";
 
 export default function SignUpScreen() {
@@ -32,6 +33,16 @@ export default function SignUpScreen() {
 
     if (password.trim() === "") {
       setPasswordError("Le mot de passe est obligatoire.");
+    } else if (password.length < 8) {
+      setPasswordError("Le mot de passe doit contenir au moins 8 caractères.");
+    } else if (!/[A-Z]/.test(password)) {
+      setPasswordError("Le mot de passe doit contenir une majuscule.");
+    } else if (!/[a-z]/.test(password)) {
+      setPasswordError("Le mot de passe doit contenir une minuscule.");
+    } else if (!/[0-9]/.test(password)) {
+      setPasswordError("Le mot de passe doit contenir un chiffre.");
+    } else if (!/[^a-zA-Z0-9\s]/.test(password)) {
+      setPasswordError("Le mot de passe doit contenir un caractère spécial.");
     } else {
       setPasswordError("");
     }
@@ -45,9 +56,17 @@ export default function SignUpScreen() {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.back} onPress={() => navigation.goBack()}>
-          ‹ Retour
-        </Text>
+        <TouchableOpacity
+          style={styles.back}
+          onPress={() => navigation.goBack()}
+          accessibilityLabel="Retour"
+        >
+          <FontAwesome6
+            name="circle-arrow-left"
+            size={28}
+            color={theme.colors.text}
+          />
+        </TouchableOpacity>
 
         <Text variant="h2">Créer un compte</Text>
 

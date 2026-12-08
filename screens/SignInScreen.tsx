@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { View, StyleSheet, ScrollView } from "react-native";
+import { View, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { FontAwesome6 } from "@expo/vector-icons";
 import { Text, Input, Button, useTheme } from "../ui-kit/src";
 
 export default function SignInScreen() {
@@ -12,7 +13,23 @@ export default function SignInScreen() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const handleSignIn = () => {
+    if (email.trim() === "") {
+      setEmailError("L'adresse e-mail est obligatoire.");
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setEmailError("L'adresse e-mail est invalide.");
+    } else {
+      setEmailError("");
+    }
 
+    if (password.trim() === "") {
+      setPasswordError("Le mot de passe est obligatoire.");
+    } else {
+      setPasswordError("");
+    }
+  };
   return (
     <SafeAreaView
       style={[styles.container, { backgroundColor: theme.colors.bg }]}
@@ -21,9 +38,17 @@ export default function SignInScreen() {
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.back} onPress={() => navigation.goBack()}>
-          ‹ Retour
-        </Text>
+        <TouchableOpacity
+          style={styles.back}
+          onPress={() => navigation.goBack()}
+          accessibilityLabel="Retour"
+        >
+          <FontAwesome6
+            name="circle-arrow-left"
+            size={28}
+            color={theme.colors.text}
+          />
+        </TouchableOpacity>
 
         <Text variant="h2">Se connecter</Text>
 
@@ -41,6 +66,7 @@ export default function SignInScreen() {
             placeholder="exemple@mail.fr"
             value={email}
             onChangeText={setEmail}
+            error={emailError}
             keyboardType="email-address"
             autoCapitalize="none"
             size="lg"
@@ -51,6 +77,7 @@ export default function SignInScreen() {
             placeholder="Ton mot de passe"
             value={password}
             onChangeText={setPassword}
+            error={passwordError}
             secureTextEntry
             size="lg"
           />
@@ -59,7 +86,7 @@ export default function SignInScreen() {
         <Text style={styles.forgotPassword}>Mot de passe oublié ?</Text>
 
         <View style={styles.buttons}>
-          <Button fullWidth size="lg">
+          <Button fullWidth size="lg" onPress={handleSignIn}>
             Se connecter
           </Button>
 
