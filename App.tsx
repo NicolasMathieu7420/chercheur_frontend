@@ -3,7 +3,12 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
 import React, { JSX } from "react";
-import { useFonts, Manrope_400Regular, Manrope_700Bold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
+import {
+  useFonts,
+  Manrope_400Regular,
+  Manrope_700Bold,
+  Manrope_800ExtraBold,
+} from "@expo-google-fonts/manrope";
 
 import { ThemeProvider, palette } from "./ui-kit/src";
 import HomeScreen from "./screens/HomeScreen";
@@ -13,12 +18,12 @@ import ExplorerScreen from "./screens/ExplorerScreen";
 import CompteScreen from "./screens/CompteScreen";
 import CarteScreen from "./screens/CarteScreen";
 import ConstellationsScreen from "./screens/ConstellationsScreen";
-import LuneScreen from './screens/LuneScreen';
-import PlanetsScreen from './screens/PlanetsScreen';
-import DetailPlanetScreen from './screens/DetailPlanetScreen';
-import CalibrationScreen from './screens/CalibrationScreen';
+import LuneScreen from "./screens/LuneScreen";
+import PlanetsScreen from "./screens/PlanetsScreen";
+import DetailPlanetScreen from "./screens/DetailPlanetScreen";
+import CalibrationScreen from "./screens/CalibrationScreen";
 
-import { RootStackParamList } from './types'
+import { RootStackParamList } from "./types";
 
 import { FontAwesome6 } from "@expo/vector-icons";
 
@@ -42,7 +47,10 @@ function ExplorerStack(): JSX.Element {
     <ExploreStack.Navigator screenOptions={{ headerShown: false }}>
       <ExploreStack.Screen name="Explorer" component={ExplorerScreen} />
       <ExploreStack.Screen name="Planets" component={PlanetsScreen} />
-      <ExploreStack.Screen name="Constellations" component={ConstellationsScreen} />
+      <ExploreStack.Screen
+        name="Constellations"
+        component={ConstellationsScreen}
+      />
       <ExploreStack.Screen name="Lune" component={LuneScreen} />
       <ExploreStack.Screen name="Detail" component={DetailPlanetScreen} />
     </ExploreStack.Navigator>
@@ -51,32 +59,36 @@ function ExplorerStack(): JSX.Element {
 
 function TabNavigator(): JSX.Element {
   return (
-      <Tab.Navigator
-        screenOptions={({ route }) => ({
-          tabBarIcon: ({ color, size }) => {
-            let iconName = "image";
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        tabBarIcon: ({ color, size }) => {
+          let iconName = "image";
 
-            if (route.name === "Explorer") {
-              iconName = "space-awesome";
-            } else if (route.name === "Carte") {
-              iconName = "wpexplorer";
-            } else if (route.name === "Compte") {
-              iconName = "user-astronaut";
-            }
+          if (route.name === "Explorer") {
+            iconName = "space-awesome";
+          } else if (route.name === "Carte") {
+            iconName = "wpexplorer";
+          } else if (route.name === "Compte") {
+            iconName = "user-astronaut";
+          }
 
-            return (
-              <FontAwesome6 name={iconName as any} size={size} color={color} />
-            );
-          },
-          tabBarActiveTintColor: "#B46EA6",
-          tabBarInactiveTintColor: "#b2b2b2",
-          headerShown: false,
-        })}
-      >
-        <Tab.Screen name="Explorer" component={ExplorerStack} />
-        <Tab.Screen name="Carte" component={CarteScreen}  options={{ tabBarLabel: 'Carte du ciel' }}/>
-        <Tab.Screen name="Compte" component={CompteScreen} />
-      </Tab.Navigator>
+          return (
+            <FontAwesome6 name={iconName as any} size={size} color={color} />
+          );
+        },
+        tabBarActiveTintColor: "#B46EA6",
+        tabBarInactiveTintColor: "#b2b2b2",
+        headerShown: false,
+      })}
+    >
+      <Tab.Screen name="Explorer" component={ExplorerStack} />
+      <Tab.Screen
+        name="Carte"
+        component={CarteScreen}
+        options={{ tabBarLabel: "Carte du ciel" }}
+      />
+      <Tab.Screen name="Compte" component={CompteScreen} />
+    </Tab.Navigator>
   );
 }
 
@@ -90,8 +102,9 @@ export default function App(): JSX.Element {
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="SignUp" component={SignUpScreen} />
+            <Stack.Screen name="SignIn" component={SignInScreen} />
             <Stack.Screen name="TabNavigator" component={TabNavigator} />
-            <Stack.Screen name="Calibration" component={CalibrationScreen}/>
+            <Stack.Screen name="Calibration" component={CalibrationScreen} />
           </Stack.Navigator>
         </ThemeProvider>
       </NavigationContainer>

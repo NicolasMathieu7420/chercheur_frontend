@@ -1,12 +1,20 @@
+import type { NavigatorScreenParams } from "@react-navigation/native";
+
+export type TabParamList = {
+  Explorer: undefined;
+  Carte: undefined;
+  Compte: undefined;
+};
+
 export type RootStackParamList = {
-  Home: undefined;   
+  Home: undefined;
   SignUp: undefined;
   SignIn: undefined;
-  TabNavigator: undefined;
+  TabNavigator: NavigatorScreenParams<TabParamList> | undefined;
   Lune: undefined;
   Planets: undefined;
   Constellations: undefined;
-  Detail: {planet: any}
+  Detail: { planet: any };
   Explorer: undefined;
   Carte: undefined;
   Calibration: undefined;
