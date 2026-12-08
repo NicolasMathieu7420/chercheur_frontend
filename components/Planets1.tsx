@@ -1,10 +1,5 @@
 import React, { JSX } from 'react';
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../types';
+import { StyleSheet, Text, TouchableOpacity, View, Image, ScrollView, useWindowDimensions } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 type Props = {
@@ -18,6 +13,7 @@ type Props = {
     unit?: string,
     title?: string,
     description?: string,
+    detail?: boolean,
 };
 
 const images: { [key: string]: any } = {
@@ -30,30 +26,138 @@ const images: { [key: string]: any } = {
     uranus: require('../assets/uranus.jpeg'),
     neptune: require('../assets/neptune.jpeg'),
 };
-function Planets({ name, nasaId, type, satelliteNumbers, ring, atmosphere, distanceSun, unit, title, description }: Props) {
-    const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+function Planets({ name, nasaId, type, satelliteNumbers, ring, atmosphere, distanceSun, unit, title, description, detail }: Props) {
+
+    if (detail) {
+        const { height } = useWindowDimensions();
+        return (
+
+            <ScrollView style={styles.detail} >
+                <Text style={styles.detailName}>{name}</Text>
+
+                <View style={[styles.webviewContainer, { height: height * 0.7 }]}>
+                    <WebView source={{ uri: `https://eyes.nasa.gov/apps/solar-system/#/${nasaId}` }}
+                        style={styles.webview} />
+                </View>
+                <ScrollView style={styles.info}>
+                    <Text style={styles.detailTitle}>{title}</Text>
+                    <Text style={styles.description}>{description}</Text>
+                    <View style={styles.row}>
+                        <Text style={styles.label}>Type :</Text>
+                        <Text style={styles.caracteristic}>{type}</Text>
+                    </View>
+                    <View style={styles.row}>
+                        <Text style={styles.label}>Nombre de satellites :</Text>
+                        <Text style={styles.caracteristic}>{satelliteNumbers}</Text>
+                    </View>
+                    <View style={styles.row}>
+                        <Text style={styles.label}>Nombre d'anneaux :</Text>
+                        <Text style={styles.caracteristic}>{ring}</Text>
+                    </View>
+                    <View style={styles.row}>
+                        <Text style={styles.label}>Atmosphère :</Text>
+                        <Text style={styles.caracteristic}>{atmosphere}</Text>
+                    </View>
+                    <View style={styles.row}>
+                        <Text style={styles.label}>Distance du Soleil :</Text>
+                        <Text style={styles.caracteristic}>{distanceSun} {unit}</Text>
+                    </View>
+                </ScrollView>
+            </ScrollView>
+        )
+    }
 
     return (
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#e1daee' }}>
-            <View style={styles.card}>
-                <Text>{name}</Text>
-                <Image source={images[nasaId]} style={styles.image} />
-                <WebView source={{ uri: `https://eyes.nasa.gov/apps/solar-system/#/${nasaId}` }} />
-                <Text>{title}</Text>
-                <Text>{description}</Text>
-                <Text>{type}</Text>
-                <Text>{satelliteNumbers}</Text>
-                <Text>{ring}</Text>
-                <Text>{atmosphere}</Text>
-                <Text>{distanceSun} {unit}</Text>
-            </View>
-        </SafeAreaView>
-    );
+        <View style={styles.card}>
+            <Image source={images[nasaId]} style={styles.image} />
+            <Text style={styles.nom}>{name}</Text>
+        </View>
+    )
 }
+
+
 const styles = StyleSheet.create({
-    card: { padding: 16, marginBottom: 16, borderWidth: 1, borderRadius: 12 },
-    image: { width: 80, height: 80, alignSelf: 'center' },
-    nom: { fontSize: 18, fontFamily: 'Manrope_700Bold' },
+
+    //CSS page DetailPlanetScreen
+    webviewContainer: {
+        flex: 2,
+        marginBottom: 16,
+        borderRadius: 12,
+        overflow: 'hidden',
+    },
+
+    webview: {
+        width: '100%',
+        flex: 1,
+    },
+    info: {
+        flex: 1,
+    },
+    detail: {
+        flex: 1,
+        padding: 5,
+    },
+    detailName: {
+        fontSize: 28,
+        fontFamily: 'Manrope_800ExtraBold',
+        marginBottom: 10,
+        textAlign: 'center',
+
+    },
+
+    detailTitle: {
+        fontSize: 16,
+        marginBottom: 6,
+        fontFamily: 'Manrope_700Bold',
+    },
+
+    description: {
+        fontFamily: 'Manrope_400Regular',
+        marginBottom: 5,
+        lineHeight: 16,
+        fontSize: 12,
+    },
+    row: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        paddingVertical: 8,
+        borderBottomWidth: 1,
+        borderColor: '#d0c6e3',
+        fontFamily: 'Manrope_400Regular',
+    },
+    label: {
+        fontFamily: 'Manrope_700Bold',
+        fontSize: 12,
+    },
+    caracteristic: {
+        fontFamily: 'Manrope_400Regular',
+        fontSize: 12,
+    },
+
+    // CSS page PlanetScreen
+    card: {
+        width: '100%',           // 2 × 48% = 96%, le reste sert d'espace entre les cartes
+        alignItems: 'center',   // centre l'image et le nom
+        paddingVertical: 12,
+        marginBottom: 12,
+        borderWidth: 1,
+        borderRadius: 10,
+        backgroundColor: '#e1daee',
+        borderColor: '#211545',
+
+    },
+    image: {
+        width: 60,
+        height: 60,
+        borderRadius: 20,       // la moitié de la taille, ce qui donne un rond
+        marginBottom: 6,
+        borderWidth: 1,
+        borderColor: '#211545',
+    },
+    nom: {
+        fontWeight: 'bold',
+    },
+
 });
 
 export default Planets;
