@@ -3,14 +3,12 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
 import React, { JSX } from "react";
-import { StatusBar } from "expo-status-bar";
-import { StyleSheet, Text, View } from "react-native";
+import { useFonts, Manrope_400Regular, Manrope_700Bold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
 
 import { ThemeProvider, palette } from "./ui-kit/src";
 import HomeScreen from "./screens/HomeScreen";
 import SignUpScreen from "./screens/SignUpScreen";
 import SignInScreen from "./screens/SignInScreen";
-import HomeScreenScreen from "./screens/HomeScreen";
 import ExplorerScreen from "./screens/ExplorerScreen";
 import CompteScreen from "./screens/CompteScreen";
 import CarteScreen from "./screens/CarteScreen";
@@ -19,7 +17,8 @@ import LuneScreen from './screens/LuneScreen';
 import PlanetsScreen from './screens/PlanetsScreen';
 import DetailPlanetScreen from './screens/DetailPlanetScreen';
 import CalibrationScreen from './screens/CalibrationScreen';
-import {RootStackParamList} from './types'
+
+import { RootStackParamList } from './types'
 
 import { FontAwesome6 } from "@expo/vector-icons";
 
@@ -34,6 +33,21 @@ const store = configureStore({
 export default function App(): JSX.Element {
   const Stack = createNativeStackNavigator();
   const Tab = createBottomTabNavigator();
+
+  const [fontsLoaded] = useFonts({ Manrope_400Regular, Manrope_700Bold });
+
+  const ExplorerStack = () => {
+    return (
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="Explorer" component={ExplorerScreen} />
+        <Stack.Screen name="Planets" component={PlanetsScreen} />
+        <Stack.Screen name="Constellations" component={ConstellationsScreen} />
+        <Stack.Screen name="Lune" component={LuneScreen} />
+        <Stack.Screen name="Detail" component={DetailPlanetScreen} />
+      </Stack.Navigator>
+    );
+  };
+
 
   const TabNavigator = () => {
     return (
@@ -59,8 +73,8 @@ export default function App(): JSX.Element {
           headerShown: false,
         })}
       >
-        <Tab.Screen name="Explorer" component={ExplorerScreen} />
-        <Tab.Screen name="Carte" component={CarteScreen} />
+        <Tab.Screen name="Explorer" component={ExplorerStack} />
+        <Tab.Screen name="Carte" component={CarteScreen}  options={{ tabBarLabel: 'Carte du ciel' }}/>
         <Tab.Screen name="Compte" component={CompteScreen} />
       </Tab.Navigator>
     );
