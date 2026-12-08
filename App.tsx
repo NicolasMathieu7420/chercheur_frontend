@@ -34,7 +34,7 @@ export default function App(): JSX.Element {
   const Stack = createNativeStackNavigator<RootStackParamList>();
   const Tab = createBottomTabNavigator();
 
-  const [fontsLoaded] = useFonts({ Manrope_400Regular, Manrope_700Bold });
+  const [fontsLoaded] = useFonts({ Manrope_400Regular, Manrope_700Bold, Manrope_800ExtraBold });
 
   const ExplorerStack = () => {
     return (
