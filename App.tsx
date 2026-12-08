@@ -15,6 +15,10 @@ import ExplorerScreen from "./screens/ExplorerScreen";
 import CompteScreen from "./screens/CompteScreen";
 import CarteScreen from "./screens/CarteScreen";
 import ConstellationsScreen from "./screens/ConstellationsScreen";
+import LuneScreen from './screens/LuneScreen';
+import PlanetsScreen from './screens/PlanetsScreen';
+import DetailPlanetScreen from './screens/DetailPlanetScreen';
+import {RootStackParamList} from './types'
 
 import { FontAwesome6 } from "@expo/vector-icons";
 
@@ -67,9 +71,10 @@ export default function App(): JSX.Element {
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="SignUp" component={SignUpScreen} />
-            <Stack.Screen name="SignIn" component={SignInScreen} />
-            <Stack.Screen name="TabNavigator" component={TabNavigator} />
-            <Stack.Screen name="Constellations" component={ConstellationsScreen} />
+            <Stack.Screen name="Planets" component={PlanetsScreen}/>
+            <Stack.Screen name="Constellations" component={ConstellationsScreen}/>
+            <Stack.Screen name="Lune" component={LuneScreen}/>
+            <Stack.Screen name="Detail" component={DetailPlanetScreen}/>
           </Stack.Navigator>
         </ThemeProvider>
       </NavigationContainer>

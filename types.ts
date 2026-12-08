@@ -5,4 +5,5 @@ export type RootStackParamList = {
   Lune: undefined;
   Planets: undefined;
   Constellations: undefined;
+  Detail: undefined
 };
