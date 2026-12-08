@@ -18,6 +18,7 @@ import ConstellationsScreen from "./screens/ConstellationsScreen";
 import LuneScreen from './screens/LuneScreen';
 import PlanetsScreen from './screens/PlanetsScreen';
 import DetailPlanetScreen from './screens/DetailPlanetScreen';
+import CalibrationScreen from './screens/CalibrationScreen';
 import {RootStackParamList} from './types'
 
 import { FontAwesome6 } from "@expo/vector-icons";
@@ -77,6 +78,7 @@ export default function App(): JSX.Element {
             <Stack.Screen name="Detail" component={DetailPlanetScreen}/>
             <Stack.Screen name="Explorer" component={ExplorerScreen}/>
             <Stack.Screen name="Carte" component={CarteScreen}/>
+            <Stack.Screen name="Calibration" component={CalibrationScreen}/>
           </Stack.Navigator>
         </ThemeProvider>
       </NavigationContainer>

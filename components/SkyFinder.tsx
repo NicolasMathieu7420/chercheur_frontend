@@ -2,117 +2,54 @@
 // Dépendances :
 //   npx expo install expo-camera expo-sensors expo-location react-native-svg
 //   npm install astronomy-engine
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, useWindowDimensions } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import * as Location from 'expo-location';
-import { Accelerometer, Magnetometer } from 'expo-sensors';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Svg, { Circle, G, Polygon, Text as SvgText } from 'react-native-svg';
-import * as Astronomy from 'astronomy-engine';
-import {
-  deviceFrame, lowPass, horizontalToVector, project, pointingDirection, wrap180,
-  type Frame, type Vec3,
-} from './skyMath';
+import { FontAwesome6 } from '@expo/vector-icons';
+import { horizontalToVector, project, pointingDirection, wrap180 } from './skyMath';
 import { computeSky } from './skyStars';
 import SkyLayer, { type Sky } from './SkyLayer';
+import { computePositions, LABELS, type BodyName, type BodyPosition } from './skyBodies';
+import { useObserverLocation, useSkyFrame } from './useSkyFrame';
+import { BASE_FOV_H, BASE_FOV_V, useCalibration } from './calibration';
+import type { RootStackParamList } from '../types';
 
-const BODIES = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'] as const;
-type BodyName = (typeof BODIES)[number];
-type BodyPosition = { name: BodyName; az: number; alt: number };
 type Marker = BodyPosition & { isTarget: boolean; x: number; y: number };
 type Arrow = { x: number; y: number; deg: number };
-type ObserverLocation = { latitude: number; longitude: number; altitude?: number | null };
-
-const LABELS: Record<BodyName, string> = {
-  Sun: 'Soleil', Moon: 'Lune', Mercury: 'Mercure', Venus: 'Vénus', Mars: 'Mars',
-  Jupiter: 'Jupiter', Saturn: 'Saturne', Uranus: 'Uranus', Neptune: 'Neptune',
-};
-
-// Champ de vision de l'aperçu caméra en portrait (en degrés) : À CALIBRER sur ton téléphone
-const FOV_H = 50;
-const FOV_V = 66;
-
-// Signe de l'accéléromètre : Expo renvoie environ z = -1 téléphone posé à plat écran vers le haut.
-// Le vecteur "ciel" est donc l'opposé de la mesure. Si la hauteur affichée est inversée, mets +1.
-const ACC_SIGN = -1;
-
-const SENSOR_INTERVAL_MS = 50;
-const RENDER_INTERVAL_MS = 66; // ~15 images/s pour l'overlay
-
-function computePositions(loc: ObserverLocation): BodyPosition[] {
-  const observer = new Astronomy.Observer(loc.latitude, loc.longitude, loc.altitude ?? 0);
-  const date = new Date();
-  return BODIES.map((name) => {
-    const eq = Astronomy.Equator(Astronomy.Body[name], date, observer, true, true);
-    const hor = Astronomy.Horizon(date, observer, eq.ra, eq.dec, 'normal');
-    return { name, az: hor.azimuth, alt: hor.altitude };
-  });
-}
 
 export default function SkyFinder() {
   const { width, height } = useWindowDimensions();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [camPermission, requestCamPermission] = useCameraPermissions();
-  const [location, setLocation] = useState<ObserverLocation | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { calibration, ready: calibrationReady } = useCalibration();
+  const { location, error, declRef } = useObserverLocation();
+  const frame = useSkyFrame(calibration, declRef);
   const [positions, setPositions] = useState<BodyPosition[]>([]);
   const [target, setTarget] = useState<BodyName>('Mars');
-  const [frame, setFrame] = useState<Frame | null>(null);
   const [sky, setSky] = useState<Sky | null>(null);
   const [showLines, setShowLines] = useState(true);
+  const [promptDismissed, setPromptDismissed] = useState(false);
+  const isFocused = useIsFocused();
 
-  const upRef = useRef<Vec3 | null>(null);
-  const magRef = useRef<Vec3 | null>(null);
-  const declRef = useRef(0);
+  // Champ de vision de l'aperçu caméra, corrigé par la calibration
+  const FOV_H = BASE_FOV_H * calibration.fovScale;
+  const FOV_V = BASE_FOV_V * calibration.fovScale;
 
-  // 1. Localisation + déclinaison magnétique (trueHeading - magHeading)
-  useEffect(() => {
-    let headingSub: Location.LocationSubscription | undefined;
-    (async () => {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        setError('Localisation refusée : impossible de calculer la position des astres.');
-        return;
-      }
-      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      setLocation(pos.coords);
-      headingSub = await Location.watchHeadingAsync(({ trueHeading, magHeading }) => {
-        if (trueHeading >= 0) declRef.current = wrap180(trueHeading - magHeading);
-      });
-    })();
-    return () => headingSub?.remove();
-  }, []);
-
-  // 2. Positions des astres et des étoiles, recalculées toutes les 10 s
+  // Positions des astres et des étoiles, recalculées toutes les 10 s
   useEffect(() => {
     if (!location) return;
     const update = () => {
       const now = new Date();
-      setPositions(computePositions(location));
+      setPositions(computePositions(location, now));
       setSky(computeSky(location, now, 4.5));
     };
     update();
     const id = setInterval(update, 10000);
     return () => clearInterval(id);
   }, [location]);
-
-  // 3. Capteurs : on écrit dans des refs (pas de re-render à chaque mesure)
-  useEffect(() => {
-    Accelerometer.setUpdateInterval(SENSOR_INTERVAL_MS);
-    Magnetometer.setUpdateInterval(SENSOR_INTERVAL_MS);
-    const accSub = Accelerometer.addListener(({ x, y, z }) => {
-      const up = { x: ACC_SIGN * x, y: ACC_SIGN * y, z: ACC_SIGN * z };
-      upRef.current = lowPass(upRef.current, up, 0.15);
-    });
-    const magSub = Magnetometer.addListener((m) => {
-      magRef.current = lowPass(magRef.current, m, 0.15);
-    });
-    const id = setInterval(() => {
-      if (upRef.current && magRef.current) {
-        setFrame(deviceFrame(upRef.current, magRef.current, declRef.current));
-      }
-    }, RENDER_INTERVAL_MS);
-    return () => { accSub.remove(); magSub.remove(); clearInterval(id); };
-  }, []);
 
   if (!camPermission) return <View style={styles.center} />;
   if (!camPermission.granted) {
@@ -167,7 +104,8 @@ export default function SkyFinder() {
 
   return (
     <View style={styles.container}>
-      <CameraView style={StyleSheet.absoluteFill} facing="back" />
+      {/* caméra coupée quand l'écran de calibration (qui a sa propre caméra) est au premier plan */}
+      {isFocused && <CameraView style={StyleSheet.absoluteFill} facing="back" />}
 
       <Svg style={StyleSheet.absoluteFill} width={width} height={height}>
         {/* étoiles et constellations, sous les planètes */}
@@ -202,6 +140,10 @@ export default function SkyFinder() {
       </Svg>
 
       <View style={styles.topPanel}>
+        <Pressable style={styles.calibButton} onPress={() => navigation.navigate('Calibration')} hitSlop={8}>
+          <FontAwesome6 name="compass" size={16} color="white" />
+          <Text style={styles.calibButtonText}>Calibrer</Text>
+        </Pressable>
         {error && <Text style={styles.error}>{error}</Text>}
         {cam && (
           <Text style={styles.text}>
@@ -233,6 +175,29 @@ export default function SkyFinder() {
           </Pressable>
         ))}
       </ScrollView>
+
+      {/* Première utilisation : on propose la calibration */}
+      {calibrationReady && !calibration.date && !promptDismissed && (
+        <View style={styles.promptBackdrop}>
+          <View style={styles.prompt}>
+            <FontAwesome6 name="compass" size={40} color="#B46EA6" />
+            <Text style={styles.promptTitle}>Calibrer la boussole ?</Text>
+            <Text style={styles.promptText}>
+              Sans calibration, les étoiles peuvent être décalées de plusieurs dizaines de degrés.
+              Cela prend environ 30 secondes.
+            </Text>
+            <Pressable
+              style={styles.button}
+              onPress={() => { setPromptDismissed(true); navigation.navigate('Calibration'); }}
+            >
+              <Text style={styles.buttonText}>Calibrer maintenant</Text>
+            </Pressable>
+            <Pressable onPress={() => setPromptDismissed(true)} hitSlop={8}>
+              <Text style={styles.promptLater}>Plus tard</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
     </View>
   );
 }
@@ -253,6 +218,19 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: '#b8860b' },
   chipBelow: { opacity: 0.45 },
   chipText: { color: 'white', fontSize: 14 },
-  button: { marginTop: 16, backgroundColor: '#1e6fd9', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 8 },
+  calibButton: {
+    position: 'absolute', top: 8, right: 8, zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: '#845AD6', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14,
+  },
+  calibButtonText: { color: 'white', fontSize: 13, fontWeight: 'bold' },
+  promptBackdrop: {
+    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)',
+    alignItems: 'center', justifyContent: 'center', padding: 24,
+  },
+  prompt: { backgroundColor: '#1a1233', borderRadius: 16, padding: 22, alignItems: 'center', gap: 10, maxWidth: 360 },
+  promptTitle: { color: 'white', fontSize: 20, fontWeight: 'bold' },
+  promptText: { color: '#e1daee', fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  promptLater: { color: '#b2b2b2', fontSize: 14, marginTop: 8 },
+  button: { marginTop: 16, backgroundColor: '#845AD6', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 8 },
   buttonText: { color: 'white', fontWeight: 'bold' },
 });
