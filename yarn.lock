@@ -2009,6 +2009,11 @@ etag@~1.8.1:
   resolved "https://registry.npmjs.org/etag/-/etag-1.8.1.tgz"
   integrity sha512-aIL5Fx7mawVa300al2BnEE4iNvo1qETxLrPI/o05L7z6go7fCw1J6EQmbK4FmJ2AS7kgVF/KEZWufBfdClMcPg==
 
+expo-apple-authentication@~58.0.3:
+  version "58.0.3"
+  resolved "https://registry.yarnpkg.com/expo-apple-authentication/-/expo-apple-authentication-58.0.3.tgz#78a9cb39e6b25588334fa04839361fe5fa3a021e"
+  integrity sha512-w7WFqHs6A89dAlKzv92dQV7JmoFouVso0NzmqfcKqaTbjJJcf/4+DDEa/oIMbUWxJDdWCz1Kx08/08FyVpr/+A==
+
 expo-asset@~58.0.21:
   version "58.0.21"
   resolved "https://registry.npmjs.org/expo-asset/-/expo-asset-58.0.21.tgz"
