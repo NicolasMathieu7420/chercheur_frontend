@@ -7,7 +7,9 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "usesAppleSignIn": true,
+      "bundleIdentifier": "com.chasseurdetoiles"
     },
     "android": {
       "adaptiveIcon": {
@@ -21,9 +23,7 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": [
-      "expo-font"
-    ],
+    "plugins": ["expo-font", "expo-apple-authentication"],
     "extra": {
       "eas": {
         "projectId": "1441a67f-f871-4d87-99bf-7e762d761968"

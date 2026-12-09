@@ -15,7 +15,7 @@ import { Text, Input, Button, useTheme } from "../ui-kit/src";
 import { useDispatch } from "react-redux";
 import { updateUser } from "../reducers/user";
 import type { RootStackParamList } from "../types";
-
+import AppleSignInButton from "../components/AppleSignInButton";
 export default function SignInScreen() {
   const theme = useTheme();
   const dispatch = useDispatch();
@@ -195,7 +195,9 @@ export default function SignInScreen() {
             >
               Se connecter
             </Button>
+            <Text style={styles.footer}>ou</Text>
 
+            <AppleSignInButton />
             <Text
               style={styles.footer}
               onPress={() => navigation.navigate("SignUp")}
