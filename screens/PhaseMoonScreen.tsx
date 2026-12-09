@@ -9,11 +9,18 @@ import { RootStackParamList } from '../types';
 import { useRoute, RouteProp } from '@react-navigation/native';
 
 
-type Phase = {
-    idPhase: string;
-    name: string
+// Phase telle que l'API la renvoie : { phases: [ { id, nom, visibilite, ... } ] }
+type ApiPhase = {
+    id: string;
+    nom: string;
+    description: string;
+    descriptionMaree: string;
+    maree: string;
+    visibilite: string;
+    illumination: number;
 };
 
+// Phase utilisée par l'écran
 type Info = {
     description: string;
     descriptionTidePhase: string;
@@ -27,7 +34,7 @@ type Info = {
 export default function PhaseMoonScreen(): JSX.Element {
 
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-    const [phases, setPhases] = useState<Phase[]>([])
+    const [phases, setPhases] = useState<Info[]>([])
     const [selectedPhase, setSelectedPhase] = useState<Info | null>(null)
      const route = useRoute<RouteProp<RootStackParamList, 'Phase'>>();
     const {moon} = route.params
@@ -44,31 +51,25 @@ export default function PhaseMoonScreen(): JSX.Element {
     }
 
     useEffect(() => {
-        fetch('http://192.168.1.23:3000/phases/')
+        fetch(`${process.env.EXPO_PUBLIC_API_URL}/phases`)
             .then((response) => response.json())
             .then((data) => {
                 // console.log('Réponse du GET :', data);
+                // data.phases est un objet { phases: [...] } : on teste ce type avant de mapper
                 if (data.result) {
-                    //console.log(data)
                     setPhases(data.phases)
-
                 }
-            });
-    }, []);
-   // console.log("test affichage phases", phases)
-
-    const handlePhase = (idPhase: string) => {
-        fetch(`http://192.168.1.23:3000/phases/${idPhase}`)
-            .then((response) => response.json())
-            .then((data) => {
-                if (data.result) {
-                    setSelectedPhase(data.phase)
-                }
-              //  console.log("selectedPhase", data.phase)
             })
+            .catch((error) => console.log('Erreur chargement des phases :', error));
+    }, []);
+
+    // Toutes les infos sont déjà dans la liste : pas besoin d'un second fetch
+    const handlePhase = (idPhase: string) => {
+        setSelectedPhase(phases.find((phase) => phase.idPhase === idPhase) ?? null)
     }
 
-    const detailPhase = phases.map((phase, i) => {
+    // Pas de map tant que le fetch n'a pas renvoyé les phases
+    const detailPhase = phases.length > 0 && phases.map((phase, i) => {
 
         //console.log("result du map", data)
 

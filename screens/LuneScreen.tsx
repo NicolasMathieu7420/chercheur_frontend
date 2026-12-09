@@ -12,6 +12,17 @@ import { SvgXml } from 'react-native-svg';
 
 import { setTarget } from '../reducers/target'
 
+const PHASE_NAME: { [id: string]: string } = {
+    "New Moon": 'Nouvelle lune',
+    "Waxing Crescent": 'Premier croissant',
+    "First Quarter": 'Premier quartier',
+    "Waxing Gibbous": 'Gibbeuse croissante',
+    "Full Moon": 'Pleine lune',
+    "Waning Gibbous": 'Gibbeuse decroissante',
+    "Last Quarter": 'Dernier quartier',
+    "Waning Crescent": 'Dernier croissant',
+};
+
 export default function LuneScreen(): JSX.Element {
   const dispatch = useDispatch()
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
@@ -70,7 +81,7 @@ export default function LuneScreen(): JSX.Element {
     (async () => {
       try {
         // 1. Récupérer la clé depuis notre backend
-        const keyResponse = await fetch("http://192.168.1.23:3000/moon/key");
+        const keyResponse = await fetch( `${process.env.EXPO_PUBLIC_API_URL}/keys/moon`);
         const keyData = await keyResponse.json();
         const FreeAstroAPI: string = keyData.key ?? ""
 
@@ -122,7 +133,7 @@ export default function LuneScreen(): JSX.Element {
         {moon && (
           <View style={styles.moon}>
             <SvgXml xml={moon.moon_visual.svg} width={200} height={200} />
-            <Text style={styles.moonName}>{moon.phase.name}</Text>
+            <Text style={styles.moonName}>{PHASE_NAME[moon.phase.name] ?? moon.phase.name}</Text>
             <Text style={styles.detail}>Illumination : {Math.round(moon.phase.illumination * 100)} %</Text>
             <Text style={styles.detail}>Distance: {moon.distance_km} Diamètre: 3 474 km</Text>
             <Text style={styles.detail}>Site d'atterrissage sur la Lune</Text>
