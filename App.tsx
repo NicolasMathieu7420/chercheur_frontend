@@ -17,7 +17,8 @@ import LuneScreen from './screens/LuneScreen';
 import PlanetsScreen from './screens/PlanetsScreen';
 import DetailPlanetScreen from './screens/DetailPlanetScreen';
 import CalibrationScreen from './screens/CalibrationScreen';
-import PhaseMoonScreen from './screens/PhaseMoonScreen'
+import PhaseMoonScreen from './screens/PhaseMoonScreen';
+import AtterrisageScreen from './screens/AtterrisageScreen';
 
 import { RootStackParamList } from './types'
 
@@ -46,6 +47,7 @@ export default function App(): JSX.Element {
         <Stack.Screen name="Lune" component={LuneScreen} />
         <Stack.Screen name="Detail" component={DetailPlanetScreen} />
         <Stack.Screen name="Phase" component={PhaseMoonScreen}/>
+        <Stack.Screen name="Atterrissage" component={AtterrisageScreen}/>
       </Stack.Navigator>
     );
   };

@@ -14,7 +14,7 @@ export default function HomeScreen() {
     (async () => {
       try {
         // 1. Get the API key from our backend
-        const keyResponse = await fetch("http://192.168.1.23:3000/keys/nasaAPOD");
+        const keyResponse = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/keys/nasaAPOD`);
         const keyData = await keyResponse.json();
         const nasaAPOD: string = keyData.key ?? "";
 

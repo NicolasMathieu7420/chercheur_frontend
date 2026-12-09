@@ -17,7 +17,7 @@ export default function PlanetsScreen() : JSX.Element {
     const [listPlanets, setListPlanets] = useState<any[]>([]);
 
     useEffect(() => {
-        fetch('http://192.168.1.23:3000/planets')
+        fetch(`${process.env.EXPO_PUBLIC_API_URL}/planets`)
             .then((response) => response.json())
             .then((data) => {
                 // console.log('Réponse du GET :', data);
