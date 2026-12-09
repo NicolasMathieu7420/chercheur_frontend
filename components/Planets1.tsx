@@ -27,9 +27,9 @@ const images: { [key: string]: any } = {
     neptune: require('../assets/neptune.jpeg'),
 };
 function Planets({ name, nasaId, type, satelliteNumbers, ring, atmosphere, distanceSun, unit, title, description, detail }: Props) {
-
+const { height } = useWindowDimensions();
     if (detail) {
-        const { height } = useWindowDimensions();
+        
         return (
 
             <ScrollView style={styles.detail} >
