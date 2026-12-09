@@ -9,18 +9,11 @@ import { RootStackParamList } from '../types';
 import { useRoute, RouteProp } from '@react-navigation/native';
 
 
-// Phase telle que l'API la renvoie : { phases: [ { id, nom, visibilite, ... } ] }
-type ApiPhase = {
-    id: string;
-    nom: string;
-    description: string;
-    descriptionMaree: string;
-    maree: string;
-    visibilite: string;
-    illumination: number;
+type Phase = {
+    idPhase: string;
+    name: string
 };
 
-// Phase utilisée par l'écran
 type Info = {
     description: string;
     descriptionTidePhase: string;
@@ -29,15 +22,17 @@ type Info = {
     tidePhase: string;
     visibility: string;
     illumination: number;
+    selected: true
 }
 
 export default function PhaseMoonScreen(): JSX.Element {
 
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-    const [phases, setPhases] = useState<Info[]>([])
+    const [phases, setPhases] = useState<Phase[]>([])
     const [selectedPhase, setSelectedPhase] = useState<Info | null>(null)
-     const route = useRoute<RouteProp<RootStackParamList, 'Phase'>>();
-    const {moon} = route.params
+    const route = useRoute<RouteProp<RootStackParamList, 'Phase'>>();
+    const { moon } = route.params
+
 
     const images: { [key: string]: any } = {
         nouvelle_lune: require('../assets/nouvelle_lune.png'),
@@ -51,33 +46,40 @@ export default function PhaseMoonScreen(): JSX.Element {
     }
 
     useEffect(() => {
-        fetch(`${process.env.EXPO_PUBLIC_API_URL}/phases`)
+        fetch(`${process.env.EXPO_PUBLIC_API_URL}/phases/`)
             .then((response) => response.json())
             .then((data) => {
                 // console.log('Réponse du GET :', data);
-                // data.phases est un objet { phases: [...] } : on teste ce type avant de mapper
                 if (data.result) {
+                    //console.log(data)
                     setPhases(data.phases)
-                }
-            })
-            .catch((error) => console.log('Erreur chargement des phases :', error));
-    }, []);
 
-    // Toutes les infos sont déjà dans la liste : pas besoin d'un second fetch
+                }
+            });
+    }, []);
+    // console.log("test affichage phases", phases)
+
     const handlePhase = (idPhase: string) => {
-        setSelectedPhase(phases.find((phase) => phase.idPhase === idPhase) ?? null)
+        fetch(`${process.env.EXPO_PUBLIC_API_URL}/phases/${idPhase}`)
+            .then((response) => response.json())
+            .then((data) => {
+                if (data.result) {
+                    setSelectedPhase(data.phase)
+                }
+                //  console.log("selectedPhase", data.phase)
+            })
     }
 
-    // Pas de map tant que le fetch n'a pas renvoyé les phases
-    const detailPhase = phases.length > 0 && phases.map((phase, i) => {
+    const detailPhase = phases.map((phase, i) => {
 
         //console.log("result du map", data)
 
         return (
             <TouchableOpacity
-                style={styles.phaseCard}
+                onPress={() => handlePhase(phase.idPhase)}
+                style={[styles.phaseCard, selectedPhase?.idPhase === phase.idPhase && styles.phaseSelectionnee]}
                 key={phase.idPhase}
-                onPress={() => handlePhase(phase.idPhase)}>
+            >
                 <Image source={images[phase.idPhase]} style={styles.image} />
                 <Text style={styles.name}>{phase.name}</Text>
             </TouchableOpacity>
@@ -85,6 +87,7 @@ export default function PhaseMoonScreen(): JSX.Element {
 
     });
 
+    //console.log(moon)
     return (
         <SafeAreaView style={styles.container}>
             <TouchableOpacity
@@ -104,9 +107,10 @@ export default function PhaseMoonScreen(): JSX.Element {
             <ScrollView style={styles.detailContainer}>
 
                 {selectedPhase && (
-                    <View>
+                    <View style={styles.infosPhase}>
 
                         <Text style={styles.description}>{selectedPhase.description}</Text>
+                        <Text style={styles.date}>Zoom sur la phase {selectedPhase.name}</Text>
 
                         <View style={styles.row}>
                             <Text style={styles.label}>Visibilité :</Text>
@@ -127,17 +131,26 @@ export default function PhaseMoonScreen(): JSX.Element {
                     </View>
                 )}
 
-<View>
-    <Text style={styles.label}>Dates importantes :</Text>
-    <Text style={styles.value}>1er quartie</Text>
-    <Text style={styles.value}>{moon.next_phases.first_quarter}</Text>
-    <Text style={styles.value}>pleine lune</Text>
-    <Text style={styles.value}>{moon.next_phases.full_moon}</Text>
-    <Text style={styles.value}>dernier quartier</Text>
-    <Text style={styles.value}>{moon.next_phases.last_quarter}</Text>
-    <Text style={styles.value}>nouvelle lune</Text>
-    <Text style={styles.value}>{moon.next_phases.new_moon}</Text>
-</View>
+                <View style={styles.datePhase}>
+                    <Text style={styles.date}>Prochaines phases :</Text>
+
+                    <View style={styles.row}>
+                        <Text style={styles.label}>1er quartier</Text>
+                        <Text style={styles.value}>{new Date(moon.next_phases.first_quarter).toLocaleDateString('fr-FR')}</Text>
+                    </View>
+                    <View style={styles.row}>
+                        <Text style={styles.label}>Pleine lune</Text>
+                        <Text style={styles.value}>{new Date(moon.next_phases.full_moon).toLocaleDateString('fr-FR')}</Text>
+                    </View>
+                    <View style={styles.row}>
+                        <Text style={styles.label}>Dernier quartier</Text>
+                        <Text style={styles.value}>{new Date(moon.next_phases.last_quarter).toLocaleDateString('fr-FR')}</Text>
+                    </View>
+                    <View style={styles.row}>
+                        <Text style={styles.label}>Nouvelle lune</Text>
+                        <Text style={styles.value}>{new Date(moon.next_phases.new_moon).toLocaleDateString('fr-FR')}</Text>
+                    </View>
+                </View>
             </ScrollView>
             <View>
             </View>
@@ -169,6 +182,7 @@ const styles = StyleSheet.create({
         fontSize: 22,
         fontFamily: 'Manrope_700Bold',
         marginBottom: 6,
+        textAlign: 'center',
     },
 
     card: {
@@ -189,6 +203,18 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         borderColor: '#211545',
     },
+    phaseSelectionnee: {
+        width: '48%',
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 6,
+        paddingHorizontal: 8,
+        marginBottom: 8,
+        borderWidth: 1,
+        borderRadius: 10,
+        backgroundColor: '#B46EA6',
+
+    },
 
     image: {
         width: 40,
@@ -201,9 +227,10 @@ const styles = StyleSheet.create({
 
     name: {
         flexShrink: 1,               // le nom passe à la ligne au lieu de déborder
-        fontFamily: 'Manrope_400Regular',
+        fontFamily: 'Manrope_700Bold',
         fontSize: 12,
         color: '#211545',
+        textAlign: 'right',
     },
 
     detailContainer: {
@@ -219,21 +246,25 @@ const styles = StyleSheet.create({
 
     description: {
         fontFamily: 'Manrope_400Regular',
-        fontSize: 14,
+        fontSize: 13,
         lineHeight: 17,
         color: '#211545',
         marginBottom: 8,
     },
-
+    infoPhase: {
+        marginBottom: 12,
+    },
     row: {
         flexDirection: 'row',        // label et valeur côte à côte
         justifyContent: 'space-between',
+        alignItems: 'flex-start',
         paddingVertical: 6,
         borderBottomWidth: 1,
         borderColor: '#d0c6e3',
     },
 
     label: {
+        width: '40%',
         fontFamily: 'Manrope_700Bold',
         fontSize: 12,
     },
@@ -243,5 +274,19 @@ const styles = StyleSheet.create({
         textAlign: 'right',
         fontFamily: 'Manrope_400Regular',
         fontSize: 12,
+        width: '55%',
     },
+    infosPhase: {
+        marginBottom: 8,            // espace entre le bloc info et le bloc dates
+       
+    },
+    
+    date: {
+        fontFamily: 'Manrope_700Bold',
+        fontSize: 13,
+        marginBottom: 5,
+    },
+    datePhase :{
+        
+    }
 })

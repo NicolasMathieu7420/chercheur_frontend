@@ -104,7 +104,7 @@ export default function LuneScreen(): JSX.Element {
           return;
         }
         const data = await response.json();
-       // console.log(data)
+        // console.log(data)
         setMoon(data);
       } catch (error) {
         console.error("Récupération de la Lune impossible", error);
@@ -128,6 +128,10 @@ export default function LuneScreen(): JSX.Element {
       </TouchableOpacity>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={styles.title}>La Lune</Text>
+        <Text style={styles.presentation}>Seul satellite naturel de la Terre, la Lune gravite à environ 384 400 km de nous.
+          Elle nous montre toujours la même face et ne brille qu'en reflétant la lumière du Soleil.
+          Tous les 29,5 jours, elle passe par 8 phases, de la nouvelle lune à la pleine lune.
+          Son attraction rythme les marées et façonne nos nuits étoilées.</Text>
         <View style={styles.line} />
 
         {moon && (
@@ -135,11 +139,16 @@ export default function LuneScreen(): JSX.Element {
             <SvgXml xml={moon.moon_visual.svg} width={200} height={200} />
             <Text style={styles.moonName}>{PHASE_NAME[moon.phase.name] ?? moon.phase.name}</Text>
             <Text style={styles.detail}>Illumination : {Math.round(moon.phase.illumination * 100)} %</Text>
-            <Text style={styles.detail}>Distance: {moon.distance_km} Diamètre: 3 474 km</Text>
-            <Text style={styles.detail}>Site d'atterrissage sur la Lune</Text>
-           <TouchableOpacity onPress={() => navigation.navigate("Phase", {moon: moon})} style={styles.buttonPhase}>
-            <Text style={styles.subtitle}>Découvrir les phases de la Lune</Text>
-           </TouchableOpacity>
+            <Text style={styles.detail}>Distance actuelle : {moon.phase.distance_km} </Text>
+            <Text style={styles.detail}>Diamètre : 3 474 km</Text>
+           
+            <TouchableOpacity onPress={() => navigation.navigate("Atterrisage")} style={styles.buttonPhase}>
+               <Text style={styles.subtitle}>Site d'atterrissage sur la Lune</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity onPress={() => navigation.navigate("Phase", { moon: moon })} style={styles.buttonPhase}>
+              <Text style={styles.subtitle}>Découvrir les phases de la Lune</Text>
+            </TouchableOpacity>
           </View>
         )}
       </View>
@@ -160,6 +169,13 @@ const styles = StyleSheet.create({
     fontFamily: 'Manrope_800ExtraBold',
     textAlign: 'center',
   },
+  presentation: {
+     color: '#211545',
+    fontSize: 12,
+    fontFamily: 'Manrope_400Regular',
+    textAlign: 'center',
+  },
+
   line: {
     height: 1,
     backgroundColor: '#211545',
@@ -176,13 +192,13 @@ const styles = StyleSheet.create({
   },
 
   detail: {
-color: '#211545',
+    color: '#211545',
     fontSize: 12,
     fontFamily: 'Manrope_400Regular',
     marginBottom: 6,
   },
 
-  buttonPhase:{
+  buttonPhase: {
     textAlign: 'center',
     alignItems: 'center',
     marginTop: 20,

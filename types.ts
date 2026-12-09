@@ -31,5 +31,6 @@ export type RootStackParamList = {
   Explorer: undefined;
   Carte: undefined;
   Calibration: undefined;
-  Phase: { moon: MoonData };
+  Phase: {moon: any};
+  Atterrisage: undefined;
 };
