@@ -10,7 +10,7 @@ export type RootStackParamList = {
   Home: undefined;
   SignUp: undefined;
   SignIn: undefined;
-  TabNavigator: NavigatorScreenParams<TabParamList> | undefined;
+  TabNavigator: undefined;
   Lune: undefined;
   Planets: undefined;
   Constellations: undefined;
@@ -18,4 +18,5 @@ export type RootStackParamList = {
   Explorer: undefined;
   Carte: undefined;
   Calibration: undefined;
+  Phase: undefined;
 };
