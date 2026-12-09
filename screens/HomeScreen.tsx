@@ -4,11 +4,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { View, StyleSheet, ScrollView, Image } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, Button, useTheme } from "../ui-kit/src";
-<<<<<<< HEAD
-import type { RootStackParamList } from "../types";
-=======
 import { RootStackParamList } from '../types';
->>>>>>> origin/marion
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -18,13 +14,9 @@ export default function HomeScreen() {
     (async () => {
       try {
         // 1. Get the API key from our backend
-<<<<<<< HEAD
         const keyResponse = await fetch(
           `${process.env.EXPO_PUBLIC_API_URL}/keys/nasaAPOD`,
         );
-=======
-        const keyResponse = await fetch("http://192.168.1.23:3000/keys/nasaAPOD");
->>>>>>> origin/marion
         const keyData = await keyResponse.json();
         const nasaAPOD: string = keyData.key ?? "";
 
