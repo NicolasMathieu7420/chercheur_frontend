@@ -93,7 +93,7 @@ export default function LuneScreen(): JSX.Element {
           return;
         }
         const data = await response.json();
-        console.log(data)
+       // console.log(data)
         setMoon(data);
       } catch (error) {
         console.error("Récupération de la Lune impossible", error);
@@ -101,6 +101,8 @@ export default function LuneScreen(): JSX.Element {
     })();
   }
 
+
+  //console.log("base de données API", moon)
   // Appel à l'API dès que la position est connue (une seule fois)
   useEffect(() => {
     if (currentPosition && !moon) {
@@ -121,11 +123,11 @@ export default function LuneScreen(): JSX.Element {
           <View style={styles.moon}>
             <SvgXml xml={moon.moon_visual.svg} width={200} height={200} />
             <Text style={styles.moonName}>{moon.phase.name}</Text>
-            <Text>Illumination : {Math.round(moon.phase.illumination * 100)} %</Text>
-            <Text>Distance: {moon.distance_km} Diamètre: 3 474 km</Text>
-            <Text>Site d'atterrissage sur la Lune</Text>
-           <TouchableOpacity onPress={() => navigation.navigate("Phase")}>
-            <Text>Découvrir les phases de la Lune</Text>
+            <Text style={styles.detail}>Illumination : {Math.round(moon.phase.illumination * 100)} %</Text>
+            <Text style={styles.detail}>Distance: {moon.distance_km} Diamètre: 3 474 km</Text>
+            <Text style={styles.detail}>Site d'atterrissage sur la Lune</Text>
+           <TouchableOpacity onPress={() => navigation.navigate("Phase", {moon: moon})} style={styles.buttonPhase}>
+            <Text style={styles.subtitle}>Découvrir les phases de la Lune</Text>
            </TouchableOpacity>
           </View>
         )}
@@ -160,5 +162,30 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontFamily: 'Manrope_700Bold',
     color: '#211545'
+  },
+
+  detail: {
+color: '#211545',
+    fontSize: 12,
+    fontFamily: 'Manrope_400Regular',
+    marginBottom: 6,
+  },
+
+  buttonPhase:{
+    textAlign: 'center',
+    alignItems: 'center',
+    marginTop: 20,
+    backgroundColor: '#211545',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#e1daee',
+    padding: 12,
+    margin: 14,
+  },
+  subtitle: {
+    color: '#e1daee',
+    fontSize: 12,
+    fontFamily: 'Manrope_400Regular',
+    marginBottom: 6,
   },
 })

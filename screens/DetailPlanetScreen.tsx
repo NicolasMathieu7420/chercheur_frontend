@@ -16,7 +16,7 @@ export default function DetailPlanetScreen(): JSX.Element {
     const { planet } = route.params
 
 
-    console.log(planet)
+    //console.log(planet)
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.retourButton}>

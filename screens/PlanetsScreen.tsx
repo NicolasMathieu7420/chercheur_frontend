@@ -1,6 +1,5 @@
 import React, { JSX, useEffect, useState } from 'react';
-import { StatusBar } from 'expo-status-bar';
-import { Image, StyleSheet, Text, TouchableOpacity, View, ScrollView } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -45,18 +44,16 @@ export default function PlanetsScreen() : JSX.Element {
 
     return (
        <SafeAreaView style={styles.container}>
-            <View >
                  <TouchableOpacity onPress={() => navigation.goBack()} >
                         <FontAwesome6 name='circle-arrow-left' color='#B46EA6' size={28} />
                     </TouchableOpacity>
                     <Text style={styles.title}>Les Planètes</Text>
                     <View style={styles.line} />
                     <Text style={styles.subtitle}>Choisis une planète</Text>
-                
                 <ScrollView contentContainerStyle={styles.grid}>
                     {planet}
                 </ScrollView>
-            </View>
+            
         </SafeAreaView>
     );
 }
@@ -78,7 +75,7 @@ const styles = StyleSheet.create({
     subtitle: {
         color: '#211545',
         fontSize: 20,
-        fontFamily: 'Manrope_700Bold,',
+        fontFamily: 'Manrope_700Bold',
        
     },
     line: {
