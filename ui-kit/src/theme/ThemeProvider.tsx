@@ -1,10 +1,18 @@
-import React, { createContext, useContext, useMemo, useState } from 'react';
-import { useColorScheme } from 'react-native';
+import React, { createContext, useContext, useMemo, useState } from "react";
+import { useColorScheme } from "react-native";
 import {
-  ColorScheme, ThemeColors, palette, spacing, radius, typography, shadows, fontFamily, controlHeight,
-} from './tokens';
+  ColorScheme,
+  ThemeColors,
+  palette,
+  spacing,
+  radius,
+  typography,
+  shadows,
+  fontFamily,
+  controlHeight,
+} from "./tokens";
 
-export type ThemeMode = 'system' | ColorScheme;
+export type ThemeMode = "system" | ColorScheme;
 
 export interface Theme {
   scheme: ColorScheme;
@@ -47,27 +55,64 @@ export interface ThemeProviderProps {
   children: React.ReactNode;
 }
 
-export function ThemeProvider({ initialMode = 'system', children }: ThemeProviderProps) {
+export function ThemeProvider({
+  initialMode = "system",
+  children,
+}: ThemeProviderProps) {
   const system = useColorScheme();
   const [mode, setMode] = useState<ThemeMode>(initialMode);
-  const scheme: ColorScheme = mode === 'system' ? (system === 'dark' ? 'dark' : 'light') : mode;
+  const scheme: ColorScheme =
+    mode === "system" ? (system === "dark" ? "dark" : "light") : mode;
 
-  const value = useMemo<ThemeContextValue>(() => ({
-    theme: buildTheme(scheme),
-    mode,
-    setMode,
-    toggle: () => setMode(scheme === 'dark' ? 'light' : 'dark'),
-  }), [scheme, mode]);
+  const value = useMemo<ThemeContextValue>(
+    () => ({
+      theme: buildTheme(scheme),
+      mode,
+      setMode,
+      toggle: () => setMode(scheme === "dark" ? "light" : "dark"),
+    }),
+    [scheme, mode],
+  );
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  );
 }
 
 function useThemeContext(): ThemeContextValue {
   const ctx = useContext(ThemeContext);
-  if (!ctx) throw new Error('useTheme() doit être utilisé sous <ThemeProvider>.');
+  if (!ctx)
+    throw new Error("useTheme() doit être utilisé sous <ThemeProvider>.");
   return ctx;
 }
+// Thème réservé aux quatre écrans étoilés
+export function StarryThemeProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const currentTheme = useThemeContext();
 
+  return (
+    <ThemeContext.Provider
+      value={{
+        ...currentTheme,
+        theme: {
+          ...currentTheme.theme,
+          colors: {
+            ...currentTheme.theme.colors,
+            bg: "#0A0B22",
+            text: "#FFFFFF",
+            textMuted: "#FFFFFF",
+            onPrimary: "#FFFFFF",
+          },
+        },
+      }}
+    >
+      {children}
+    </ThemeContext.Provider>
+  );
+}
 /** Le thème courant : couleurs, espacements, typo… */
 export function useTheme(): Theme {
   return useThemeContext().theme;
