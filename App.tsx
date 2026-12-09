@@ -31,9 +31,10 @@ import { FontAwesome6 } from "@expo/vector-icons";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import user from "./reducers/user";
+import target from "./reducers/target";
 
 const store = configureStore({
-  reducer: { user },
+  reducer: { user, target },
 });
 
 // Navigateurs créés une seule fois, en dehors de App : s'ils étaient définis dans App,
