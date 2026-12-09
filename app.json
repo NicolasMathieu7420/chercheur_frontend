@@ -23,6 +23,17 @@
     },
     "plugins": [
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "1441a67f-f871-4d87-99bf-7e762d761968"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/1441a67f-f871-4d87-99bf-7e762d761968"
+    }
   }
 }
