@@ -16,11 +16,15 @@ import { computePositions, LABELS, type BodyName, type BodyPosition } from './sk
 import { useObserverLocation, useSkyFrame } from './useSkyFrame';
 import { BASE_FOV_H, BASE_FOV_V, useCalibration } from './calibration';
 import type { RootStackParamList } from '../types';
+import { useSelector } from 'react-redux';
+import type { TargetState } from '../reducers/target';
 
 type Marker = BodyPosition & { isTarget: boolean; x: number; y: number };
 type Arrow = { x: number; y: number; deg: number };
 
 export default function SkyFinder() {
+  // Nom français choisi ailleurs dans l'appli (ex. 'Lune', 'Vénus'), "" si aucun
+  const selectedTarget = useSelector((state: { target: TargetState }) => state.target.value.target);
   const { width, height } = useWindowDimensions();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [camPermission, requestCamPermission] = useCameraPermissions();
@@ -33,6 +37,13 @@ export default function SkyFinder() {
   const [showLines, setShowLines] = useState(true);
   const [promptDismissed, setPromptDismissed] = useState(false);
   const isFocused = useIsFocused();
+
+  // Vise l'astre choisi dans l'appli : on retrouve son nom anglais (BodyName) via LABELS.
+  // Les noms sans astre correspondant (ex. 'Terre') sont ignorés.
+  useEffect(() => {
+    const body = (Object.keys(LABELS) as BodyName[]).find((b) => LABELS[b] === selectedTarget);
+    if (body) setTarget(body);
+  }, [selectedTarget]);
 
   // Champ de vision de l'aperçu caméra, corrigé par la calibration
   const FOV_H = BASE_FOV_H * calibration.fovScale;

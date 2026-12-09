@@ -6,7 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { FontAwesome6 } from '@expo/vector-icons';
-import Planets from '../components/Planets1';
+import Planets from '../components/Planets';
 
 
 
@@ -18,7 +18,7 @@ export default function PlanetsScreen() : JSX.Element {
     const [listPlanets, setListPlanets] = useState<any[]>([]);
 
     useEffect(() => {
-        fetch('http://192.168.1.11:3000/planets')
+        fetch(`${process.env.EXPO_PUBLIC_API_URL}/planets`)
             .then((response) => response.json())
             .then((data) => {
                 // console.log('Réponse du GET :', data);
