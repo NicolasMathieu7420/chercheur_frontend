@@ -6,7 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { FontAwesome6 } from '@expo/vector-icons';
-import Planets from '../components/Planets1';
+import Planets from '../components/Planets';
 
 
 

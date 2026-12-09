@@ -6,11 +6,14 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import * as Location from 'expo-location';
 import { SvgXml } from 'react-native-svg';
 
+import { setTarget } from '../reducers/target'
 
 export default function LuneScreen(): JSX.Element {
+  const dispatch = useDispatch()
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
 
   const [currentPosition, setCurrentPosition] = useState<Location.LocationObjectCoords | null>(null);
@@ -50,6 +53,9 @@ export default function LuneScreen(): JSX.Element {
         setCurrentPosition(coordonneesParis)
       }
     })();
+
+    // Changement de cible si ouverture de la carte
+    dispatch(setTarget('Lune'))
 
     // Nettoyage : appelé automatiquement quand on quitte l'écran
     return () => {

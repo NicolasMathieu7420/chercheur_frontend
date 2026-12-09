@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "frontend",
-    "slug": "frontend",
+    "name": "chasseurdetoiles",
+    "slug": "chasseurdetoiles",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -23,17 +23,21 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": ["expo-font", "expo-apple-authentication"],
+    "plugins": [
+      "expo-font",
+      "expo-apple-authentication"
+    ],
     "extra": {
       "eas": {
-        "projectId": "1441a67f-f871-4d87-99bf-7e762d761968"
+        "projectId": "a30d1e6e-9b2b-49e6-944d-fb9ffc47b0da"
       }
     },
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/1441a67f-f871-4d87-99bf-7e762d761968"
-    }
+      "url": "https://u.expo.dev/a30d1e6e-9b2b-49e6-944d-fb9ffc47b0da"
+    },
+    "owner": "thengling"
   }
 }
