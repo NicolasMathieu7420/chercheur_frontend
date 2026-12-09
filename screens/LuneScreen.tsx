@@ -87,7 +87,7 @@ export default function LuneScreen(): JSX.Element {
           return;
         }
         const data = await response.json();
-        console.log(data)
+       // console.log(data)
         setMoon(data);
       } catch (error) {
         console.error("Récupération de la Lune impossible", error);
@@ -95,6 +95,8 @@ export default function LuneScreen(): JSX.Element {
     })();
   }
 
+
+  //console.log("base de données API", moon)
   // Appel à l'API dès que la position est connue (une seule fois)
   useEffect(() => {
     if (currentPosition && !moon) {
@@ -118,7 +120,7 @@ export default function LuneScreen(): JSX.Element {
             <Text style={styles.detail}>Illumination : {Math.round(moon.phase.illumination * 100)} %</Text>
             <Text style={styles.detail}>Distance: {moon.distance_km} Diamètre: 3 474 km</Text>
             <Text style={styles.detail}>Site d'atterrissage sur la Lune</Text>
-           <TouchableOpacity onPress={() => navigation.navigate("Phase")} style={styles.buttonPhase}>
+           <TouchableOpacity onPress={() => navigation.navigate("Phase", {moon: moon})} style={styles.buttonPhase}>
             <Text style={styles.subtitle}>Découvrir les phases de la Lune</Text>
            </TouchableOpacity>
           </View>
