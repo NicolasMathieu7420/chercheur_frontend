@@ -49,13 +49,13 @@ export default function PhaseMoonScreen(): JSX.Element {
         fetch(`${process.env.EXPO_PUBLIC_API_URL}/phases/`)
             .then((response) => response.json())
             .then((data) => {
-                // console.log('Réponse du GET :', data);
-                if (data.result) {
-                    //console.log(data)
-                    setPhases(data.phases)
-
-                }
-            });
+    if (data.result && Array.isArray(data.phases)) {
+        setPhases(data.phases);
+    } else {
+        console.error("Réponse inattendue du serveur :", data);
+    }
+})
+.catch((error) => console.error("Serveur injoignable :", error));
     }, []);
     // console.log("test affichage phases", phases)
 
