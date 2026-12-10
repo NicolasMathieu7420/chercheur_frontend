@@ -65,6 +65,14 @@ export function horizontalToVector(azDeg: number, altDeg: number): WorldVec {
   };
 }
 
+// Inverse de horizontalToVector : vecteur monde (E, N, U) -> azimut et hauteur (en degrés)
+export function vectorToHorizontal({ e, n, u }: WorldVec): Horizontal {
+  let az = Math.atan2(e, n) / DEG;
+  if (az < 0) az += 360;
+  const alt = Math.asin(Math.max(-1, Math.min(1, u))) / DEG;
+  return { az, alt };
+}
+
 // Direction dans laquelle pointe la caméra arrière (axe -z de l'appareil)
 export function pointingDirection({ E, N, U }: Frame): Horizontal {
   const dE = -E.z;

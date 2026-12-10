@@ -18,6 +18,7 @@ import DetailPlanetScreen from './screens/DetailPlanetScreen';
 import CalibrationScreen from './screens/CalibrationScreen';
 import PhaseMoonScreen from './screens/PhaseMoonScreen';
 import AtterrisageScreen from './screens/AtterrisageScreen';
+import Top10StarsScreen from './screens/Top10Stars';
 
 import { FontAwesome6 } from "@expo/vector-icons";
 
@@ -47,6 +48,7 @@ export default function App(): JSX.Element {
         <Stack.Screen name="Detail" component={DetailPlanetScreen} />
         <Stack.Screen name="Phase" component={PhaseMoonScreen}/>
         <Stack.Screen name="Atterrissage" component={AtterrisageScreen}/>
+        <Stack.Screen name="Top10Stars" component={Top10StarsScreen}/>
       </Stack.Navigator>
     );
   };
