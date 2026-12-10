@@ -22,7 +22,7 @@ export default function AccountScreen() {
   useEffect(() => {
     (async () => {
       try {
-        const response = await fetch('http://192.168.1.11:3000/quiz/results/:userID');
+        const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/quiz/results/:userID`);
         const data = await response.json();
         if (data.result) {
           // Accept a single result or a list of results

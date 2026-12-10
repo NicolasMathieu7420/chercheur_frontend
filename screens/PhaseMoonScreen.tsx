@@ -286,5 +286,8 @@ const styles = StyleSheet.create({
         fontFamily: 'Manrope_700Bold',
         fontSize: 13,
         marginBottom: 5,
+    },
+    datePhase :{
+        
     }
 })

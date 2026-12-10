@@ -25,7 +25,7 @@ export default function HomeScreen() {
 
         // 2. Use the key to get the picture
         const response = await fetch(
-          `https://science.nasa.gov/wp-json/wp/v2/apod-basic/?api_key=${nasaAPOD}&count=1`
+          `https://science.nasa.gov/wp-json/wp/v2/apod-basic/?api_key=${nasaAPOD}&count=1`,
         );
         const data = await response.json();
         if (Array.isArray(data) && data[0]?.hdurl) {
@@ -129,6 +129,7 @@ const styles = StyleSheet.create({
   },
 
   title: {
+    width: "100%",
     textAlign: "center",
   },
 

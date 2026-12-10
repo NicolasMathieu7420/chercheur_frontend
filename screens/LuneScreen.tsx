@@ -6,11 +6,25 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import * as Location from 'expo-location';
 import { SvgXml } from 'react-native-svg';
 
+import { setTarget } from '../reducers/target'
+
+const PHASE_NAME: { [id: string]: string } = {
+    "New Moon": 'Nouvelle lune',
+    "Waxing Crescent": 'Premier croissant',
+    "First Quarter": 'Premier quartier',
+    "Waxing Gibbous": 'Gibbeuse croissante',
+    "Full Moon": 'Pleine lune',
+    "Waning Gibbous": 'Gibbeuse decroissante',
+    "Last Quarter": 'Dernier quartier',
+    "Waning Crescent": 'Dernier croissant',
+};
 
 export default function LuneScreen(): JSX.Element {
+  const dispatch = useDispatch()
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
 
   const [currentPosition, setCurrentPosition] = useState<Location.LocationObjectCoords | null>(null);
@@ -51,6 +65,9 @@ export default function LuneScreen(): JSX.Element {
       }
     })();
 
+    // Changement de cible si ouverture de la carte
+    dispatch(setTarget('Lune'))
+
     // Nettoyage : appelé automatiquement quand on quitte l'écran
     return () => {
       isMounted = false;
@@ -64,7 +81,7 @@ export default function LuneScreen(): JSX.Element {
     (async () => {
       try {
         // 1. Récupérer la clé depuis notre backend
-        const keyResponse = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/moon/key`);
+        const keyResponse = await fetch( `${process.env.EXPO_PUBLIC_API_URL}/keys/moon`);
         const keyData = await keyResponse.json();
         const FreeAstroAPI: string = keyData.key ?? ""
 
@@ -120,7 +137,7 @@ export default function LuneScreen(): JSX.Element {
         {moon && (
           <View style={styles.moon}>
             <SvgXml xml={moon.moon_visual.svg} width={200} height={200} />
-            <Text style={styles.moonName}>{moon.phase.name}</Text>
+            <Text style={styles.moonName}>{PHASE_NAME[moon.phase.name] ?? moon.phase.name}</Text>
             <Text style={styles.detail}>Illumination : {Math.round(moon.phase.illumination * 100)} %</Text>
             <Text style={styles.detail}>Distance actuelle : {moon.phase.distance_km} </Text>
             <Text style={styles.detail}>Diamètre : 3 474 km</Text>

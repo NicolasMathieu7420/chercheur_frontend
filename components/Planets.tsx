@@ -1,6 +1,8 @@
-import React, { JSX } from 'react';
+import React, { JSX, useEffect } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, Image, ScrollView, useWindowDimensions } from 'react-native';
 import { WebView } from 'react-native-webview';
+import { useDispatch } from 'react-redux';
+import { setTarget } from '../reducers/target'
 
 type Props = {
     name?: string,
@@ -27,7 +29,19 @@ const images: { [key: string]: any } = {
     neptune: require('../assets/neptune.jpeg'),
 };
 function Planets({ name, nasaId, type, satelliteNumbers, ring, atmosphere, distanceSun, unit, title, description, detail }: Props) {
-const { height } = useWindowDimensions();
+
+    const dispatch = useDispatch()
+    const { height } = useWindowDimensions();
+
+    // Changement de cible pour la carte : seulement sur la fiche détail d'une planète,
+    // et dans un useEffect (pas pendant le rendu)
+    useEffect(() => {
+        if (detail && name) {
+            dispatch(setTarget(name))
+        }
+    }, [detail, name, dispatch]);
+
+
     if (detail) {
         
         return (

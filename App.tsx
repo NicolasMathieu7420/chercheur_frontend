@@ -3,7 +3,12 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
 import React, { JSX } from "react";
-import { useFonts, Manrope_400Regular, Manrope_700Bold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
+import {
+  useFonts,
+  Manrope_400Regular,
+  Manrope_700Bold,
+  Manrope_800ExtraBold,
+} from "@expo-google-fonts/manrope";
 
 import { ThemeProvider, palette } from "./ui-kit/src";
 import HomeScreen from "./screens/HomeScreen";
@@ -20,22 +25,26 @@ import CalibrationScreen from './screens/CalibrationScreen';
 import PhaseMoonScreen from './screens/PhaseMoonScreen';
 import AtterrisageScreen from './screens/AtterrisageScreen';
 
-import { RootStackParamList } from './types'
+import { RootStackParamList } from "./types";
 
 import { FontAwesome6 } from "@expo/vector-icons";
 
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import user from "./reducers/user";
+import target from "./reducers/target";
 
 const store = configureStore({
-  reducer: { user },
+  reducer: { user, target },
 });
 
-export default function App(): JSX.Element {
-  const Stack = createNativeStackNavigator();
-  const Tab = createBottomTabNavigator();
+// Navigateurs créés une seule fois, en dehors de App : s'ils étaient définis dans App,
+// chaque re-render (ex. chargement des polices) recréerait les écrans et perdrait la navigation.
+const Stack = createNativeStackNavigator();
+const ExploreStack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
 
+export default function App(): JSX.Element {
   const [fontsLoaded] = useFonts({ Manrope_400Regular, Manrope_700Bold, Manrope_800ExtraBold });
 
   const ExplorerStack = () => {
@@ -51,7 +60,6 @@ export default function App(): JSX.Element {
       </Stack.Navigator>
     );
   };
-
 
   const TabNavigator = () => {
     return (
@@ -83,6 +91,7 @@ export default function App(): JSX.Element {
       </Tab.Navigator>
     );
   };
+
   return (
     <Provider store={store}>
       <NavigationContainer>
