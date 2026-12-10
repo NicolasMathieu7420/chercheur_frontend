@@ -20,7 +20,7 @@ export default function PlanetsScreen() : JSX.Element {
         fetch(`${process.env.EXPO_PUBLIC_API_URL}/planets`)
             .then((response) => response.json())
             .then((data) => {
-                // console.log('Réponse du GET :', data);
+                console.log('Réponse du GET :', data);
                 if (data.result) {
                     setListPlanets(data.planets);
                 }
