@@ -10,6 +10,7 @@ import { FontAwesome6 } from '@expo/vector-icons';
 import CompassCalibration from '../components/CompassCalibration';
 import AlignCalibration from '../components/AlignCalibration';
 import { resetCalibration, saveCalibration, useCalibration } from '../components/calibration';
+import StarryBackground from "../components/StarryBackground";
 
 type Step = 'intro' | 'compass' | 'alignIntro' | 'align';
 
@@ -28,6 +29,7 @@ export default function CalibrationScreen(): JSX.Element {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <StarryBackground />
       <View style={styles.header}>
         <Pressable onPress={close} hitSlop={12}>
           <FontAwesome6 name="xmark" size={22} color="#e1daee" />

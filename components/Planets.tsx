@@ -112,6 +112,7 @@ const styles = StyleSheet.create({
         padding: 5,
     },
     detailName: {
+        color: '#e1daee',
         fontSize: 28,
         fontFamily: 'Manrope_800ExtraBold',
         marginBottom: 10,
@@ -120,12 +121,14 @@ const styles = StyleSheet.create({
     },
 
     detailTitle: {
+        color: '#e1daee',
         fontSize: 16,
         marginBottom: 6,
         fontFamily: 'Manrope_700Bold',
     },
 
     description: {
+        color: '#e1daee',
         fontFamily: 'Manrope_400Regular',
         marginBottom: 5,
         lineHeight: 16,
@@ -140,10 +143,12 @@ const styles = StyleSheet.create({
         fontFamily: 'Manrope_400Regular',
     },
     label: {
+        color: '#e1daee',
         fontFamily: 'Manrope_700Bold',
         fontSize: 12,
     },
     caracteristic: {
+        color: '#e1daee',
         fontFamily: 'Manrope_400Regular',
         fontSize: 12,
     },

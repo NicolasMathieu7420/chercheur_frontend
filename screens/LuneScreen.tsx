@@ -11,6 +11,7 @@ import * as Location from 'expo-location';
 import { SvgXml } from 'react-native-svg';
 
 import { setTarget } from '../reducers/target'
+import StarryBackground from "../components/StarryBackground";
 
 const PHASE_NAME: { [id: string]: string } = {
     "New Moon": 'Nouvelle lune',
@@ -123,6 +124,7 @@ export default function LuneScreen(): JSX.Element {
 
   return (
     <SafeAreaView style={styles.container}>
+      <StarryBackground />
       <TouchableOpacity onPress={() => navigation.goBack()} >
         <FontAwesome6 name='circle-arrow-left' color='#B46EA6' size={28} />
       </TouchableOpacity>
@@ -164,13 +166,13 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: '#211545',
+    color: '#e1daee',
     fontSize: 30,
     fontFamily: 'Manrope_800ExtraBold',
     textAlign: 'center',
   },
   presentation: {
-     color: '#211545',
+     color: '#e1daee',
     fontSize: 12,
     fontFamily: 'Manrope_400Regular',
     textAlign: 'center',
@@ -188,11 +190,11 @@ const styles = StyleSheet.create({
   moonName: {
     fontSize: 22,
     fontFamily: 'Manrope_700Bold',
-    color: '#211545'
+    color: '#e1daee'
   },
 
   detail: {
-    color: '#211545',
+    color: '#e1daee',
     fontSize: 12,
     fontFamily: 'Manrope_400Regular',
     marginBottom: 6,

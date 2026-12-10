@@ -2,16 +2,17 @@ import React, { JSX } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Manrope_200ExtraLight, Manrope_700Bold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
+import StarryBackground from "../components/StarryBackground";
 
 export default function ExplorerScreen(): JSX.Element {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#e1daee' }}>
+      <StarryBackground />
       <View style={styles.container}>
         <Text style={styles.title}>Que veux-tu explorer ?</Text>
         <View style={styles.line} />
@@ -51,7 +52,7 @@ const styles = StyleSheet.create({
     paddingTop: 20,
   },
   title: {
-    color: '#211545',
+    color: '#e1daee',
     fontSize: 30,
     fontFamily: 'Manrope_800ExtraBold',
     textAlign: 'center',

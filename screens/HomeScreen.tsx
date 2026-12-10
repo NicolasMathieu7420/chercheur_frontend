@@ -21,6 +21,7 @@ export default function HomeScreen() {
 function HomeContent() {
   const theme = useTheme();
   const [pictureUrl, setPictureUrl] = useState<string | null>(null);
+  const [pictureTitle, setPictureTitle] = useState<string | null>(null);
   const entrance = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -55,6 +56,7 @@ function HomeContent() {
         const data = await response.json();
         if (Array.isArray(data) && data[0]?.hdurl) {
           setPictureUrl(data[0].hdurl);
+          setPictureTitle(data[0].title);
         }
       } catch (error) {
         console.error("get NASA picture failed", error);
@@ -76,11 +78,14 @@ function HomeContent() {
             <AnimatedWelcomeTitle />
 
             {pictureUrl ? (
-              <Image
-                source={{ uri: pictureUrl }}
-                style={[styles.picture, { borderRadius: theme.radius.md }]}
-                resizeMode="cover"
-              />
+              <View style={styles.pictureContainer}>
+                <Image
+                  source={{ uri: pictureUrl }}
+                  style={[styles.picture, { borderRadius: theme.radius.md }]}
+                  resizeMode="cover"
+                />
+                <Text style={styles.pictureTitle}>{pictureTitle}</Text>
+              </View>
             ) : (
               <View style={styles.picture} />
             )}
@@ -170,6 +175,16 @@ const styles = StyleSheet.create({
     fontSize: 36,
     fontWeight: "800",
     lineHeight: 42,
+  },
+
+  pictureContainer: {
+    width: "100%",
+    gap: 8,
+  },
+
+  pictureTitle: {
+    color: "#FFFFFF",
+    textAlign: "center",
   },
 
   picture: {

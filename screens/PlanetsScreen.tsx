@@ -6,7 +6,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { FontAwesome6 } from '@expo/vector-icons';
 import Planets from '../components/Planets';
-
+import StarryBackground from "../components/StarryBackground";
 
 
 export default function PlanetsScreen() : JSX.Element {
@@ -44,16 +44,17 @@ export default function PlanetsScreen() : JSX.Element {
 
     return (
        <SafeAreaView style={styles.container}>
-                 <TouchableOpacity onPress={() => navigation.goBack()} >
-                        <FontAwesome6 name='circle-arrow-left' color='#B46EA6' size={28} />
-                    </TouchableOpacity>
-                    <Text style={styles.title}>Les Planètes</Text>
-                    <View style={styles.line} />
-                    <Text style={styles.subtitle}>Choisis une planète</Text>
-                <ScrollView contentContainerStyle={styles.grid}>
-                    {planet}
-                </ScrollView>
-            
+            <StarryBackground />
+                <TouchableOpacity onPress={() => navigation.goBack()} >
+                    <FontAwesome6 name='circle-arrow-left' color='#B46EA6' size={28} />
+                </TouchableOpacity>
+                <Text style={styles.title}>Les Planètes</Text>
+                <View style={styles.line} />
+                <Text style={styles.subtitle}>Choisis une planète</Text>
+            <ScrollView contentContainerStyle={styles.grid}>
+                {planet}
+            </ScrollView>
+    
         </SafeAreaView>
     );
 }
@@ -67,21 +68,22 @@ const styles = StyleSheet.create({
     },
    
     title: {
-        color: '#211545',
+        color: '#e1daee',
         fontSize: 30,
         fontFamily: 'Manrope_800ExtraBold',
         textAlign: 'center',
     },
     subtitle: {
-        color: '#211545',
+        color: '#e1daee',
         fontSize: 20,
         fontFamily: 'Manrope_700Bold',
        
     },
     line: {
         height: 1,
-        backgroundColor: '#211545',
+        backgroundColor: '#e1daee',
         marginVertical: 16,
+        color: '#e1daee',
     },
     grid: {
         flexDirection: 'row',

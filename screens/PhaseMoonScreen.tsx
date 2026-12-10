@@ -7,7 +7,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { useRoute, RouteProp } from '@react-navigation/native';
-
+import StarryBackground from "../components/StarryBackground";
 
 type Phase = {
     idPhase: string;
@@ -91,6 +91,7 @@ export default function PhaseMoonScreen(): JSX.Element {
     //console.log(moon)
     return (
         <SafeAreaView style={styles.container}>
+            <StarryBackground />
             <TouchableOpacity
 
                 onPress={() => navigation.goBack()} >
@@ -168,7 +169,7 @@ const styles = StyleSheet.create({
     },
 
     title: {
-        color: '#211545',
+        color: '#e1daee',
         fontSize: 30,
         fontFamily: 'Manrope_800ExtraBold',
         textAlign: 'center',
@@ -179,7 +180,7 @@ const styles = StyleSheet.create({
         marginVertical: 16,
     },
     subtitle: {
-        color: '#211545',
+        color: '#e1daee',
         fontSize: 22,
         fontFamily: 'Manrope_700Bold',
         marginBottom: 6,
@@ -203,6 +204,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderRadius: 10,
         borderColor: '#211545',
+        backgroundColor: '#e1daee',
     },
     phaseSelectionnee: {
         width: '48%',
@@ -268,6 +270,7 @@ const styles = StyleSheet.create({
         width: '40%',
         fontFamily: 'Manrope_700Bold',
         fontSize: 12,
+        color: '#e1daee',
     },
 
     value: {
@@ -276,6 +279,7 @@ const styles = StyleSheet.create({
         fontFamily: 'Manrope_400Regular',
         fontSize: 12,
         width: '55%',
+        color: '#e1daee',
     },
     infosPhase: {
         marginBottom: 8,            // espace entre le bloc info et le bloc dates
@@ -286,6 +290,7 @@ const styles = StyleSheet.create({
         fontFamily: 'Manrope_700Bold',
         fontSize: 13,
         marginBottom: 5,
+        color: '#e1daee',
     },
     datePhase :{
         

@@ -7,7 +7,7 @@ import Planets from '../components/Planets';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
+import StarryBackground from "../components/StarryBackground";
 
 export default function DetailPlanetScreen(): JSX.Element {
 
@@ -19,16 +19,17 @@ export default function DetailPlanetScreen(): JSX.Element {
     //console.log(planet)
     return (
         <SafeAreaView style={styles.container}>
+            <StarryBackground />
             <View style={styles.retourButton}>
             <TouchableOpacity onPress={() => navigation.goBack()} >
                 <FontAwesome6 name='circle-arrow-left' color='#B46EA6' size={28} />
             </TouchableOpacity>
             </View>
-            <Planets name={planet.name} nasaId={planet.nasaId} type={planet.type} 
+            <View style={styles.planetText}><Planets name={planet.name} nasaId={planet.nasaId} type={planet.type} 
             satelliteNumbers={planet.satelliteNumber} ring={planet.ring} 
             atmosphere={planet.atmosphere} distanceSun={planet.distanceSun} 
             unit={planet.unit} title={planet.title}
-            description={planet.description} detail />
+            description={planet.description} detail /></View>
         </SafeAreaView>
     );
 }
@@ -42,5 +43,8 @@ const styles = StyleSheet.create({
     retourButton: {
  paddingHorizontal: 20,
         paddingTop: 20,
+    },
+    planetText: {
+        flex: 1,
     }
 })

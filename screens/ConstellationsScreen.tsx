@@ -9,6 +9,7 @@ import { RootStackParamList } from '../types';
 
 import constellations from '../data/Constellations.json';
 import constellationImages from '../data/constellationImages';
+import StarryBackground from "../components/StarryBackground";
 
 type Constellation = (typeof constellations)[number];
 
@@ -21,6 +22,7 @@ export default function ConstellationsScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.bg }]}>
+      <StarryBackground />
       <TouchableOpacity onPress={() => navigation.goBack()} >
                         <FontAwesome6 name='circle-arrow-left' color='#B46EA6' size={28} />
                     </TouchableOpacity>
@@ -33,13 +35,13 @@ export default function ConstellationsScreen() {
 
       {/* Name and description */}
       <View style={styles.infos}>
-        <Text variant="h3">
+        <Text variant="h3" style={styles.itemText}>
           {selected.frenchName} ({selected.latinName})
         </Text>
-        <Text variant="bodySm" color="textMuted">
+        <Text variant="bodySm" color="textMuted" style={styles.itemText}>
           {selected.numberOfStars} étoiles
         </Text>
-        <Text>{selected.Description}</Text>
+        <Text style={styles.itemText}>{selected.Description}</Text>
       </View>
 
       {/* Scrollable list of constellations */}
@@ -104,7 +106,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   itemText: {
-    color: '#ffffff',
+    color: '#e1daee',
   },
   quizButton: {
     alignSelf: 'center',
