@@ -1,16 +1,10 @@
-import { NavigationContainer, DefaultTheme } from "@react-navigation/native";
+import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
 import React, { JSX } from "react";
-import {
-  useFonts,
-  Manrope_400Regular,
-  Manrope_700Bold,
-  Manrope_800ExtraBold,
-} from "@expo-google-fonts/manrope";
 
-import { ThemeProvider, palette } from "./ui-kit/src";
+import { ThemeProvider } from "./ui-kit/src";
 import HomeScreen from "./screens/HomeScreen";
 import SignUpScreen from "./screens/SignUpScreen";
 import SignInScreen from "./screens/SignInScreen";
@@ -25,28 +19,24 @@ import CalibrationScreen from './screens/CalibrationScreen';
 import PhaseMoonScreen from './screens/PhaseMoonScreen';
 import AtterrisageScreen from './screens/AtterrisageScreen';
 
-import { RootStackParamList } from "./types";
-
 import { FontAwesome6 } from "@expo/vector-icons";
 
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import user from "./reducers/user";
 import target from "./reducers/target";
+import moon from "./reducers/moon";
 
 const store = configureStore({
-  reducer: { user, target },
+  reducer: { user, target, moon },
 });
 
 // Navigateurs créés une seule fois, en dehors de App : s'ils étaient définis dans App,
 // chaque re-render (ex. chargement des polices) recréerait les écrans et perdrait la navigation.
 const Stack = createNativeStackNavigator();
-const ExploreStack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 export default function App(): JSX.Element {
-  const [fontsLoaded] = useFonts({ Manrope_400Regular, Manrope_700Bold, Manrope_800ExtraBold });
-
   const ExplorerStack = () => {
     return (
       <Stack.Navigator screenOptions={{ headerShown: false }}>

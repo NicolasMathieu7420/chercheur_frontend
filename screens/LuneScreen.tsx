@@ -5,11 +5,12 @@ import { FontAwesome6 } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import * as Location from 'expo-location';
 import { SvgXml } from 'react-native-svg';
 
 import { setTarget } from '../reducers/target'
+import type { MoonState } from '../reducers/moon';
 import StarryBackground from "../components/StarryBackground";
 
 const PHASE_NAME: { [id: string]: string } = {
@@ -29,7 +30,9 @@ export default function LuneScreen(): JSX.Element {
 
   const [currentPosition, setCurrentPosition] = useState<Location.LocationObjectCoords | null>(null);
   //const [date, setDate] = useState(new Date()) // default value: now
-  const [moon, setMoon] = useState<any>(null);
+
+  const preloadedMoon = useSelector((state: { moon: MoonState }) => state.moon.value.moon)
+  const [moon, setMoon] = useState<any>(preloadedMoon);
 
 
   useEffect(() => {
@@ -137,15 +140,15 @@ export default function LuneScreen(): JSX.Element {
             <Text style={styles.detail}>Distance actuelle : {moon.phase.distance_km} </Text>
             <Text style={styles.detail}>Diamètre : 3 474 km</Text>
            
-            <TouchableOpacity onPress={() => navigation.navigate("Atterrisage")} style={styles.buttonPhase}>
+          </View>
+        )}
+      <TouchableOpacity onPress={() => navigation.navigate("Atterrisage")} style={styles.buttonPhase}>
                <Text style={styles.subtitle}>Site d'atterrissage sur la Lune</Text>
             </TouchableOpacity>
 
             <TouchableOpacity onPress={() => navigation.navigate("Phase", { moon: moon })} style={styles.buttonPhase}>
               <Text style={styles.subtitle}>Découvrir les phases de la Lune</Text>
             </TouchableOpacity>
-          </View>
-        )}
       </View>
     </SafeAreaView>
   );
@@ -210,4 +213,4 @@ const styles = StyleSheet.create({
     fontFamily: 'Manrope_400Regular',
     marginBottom: 6,
   },
-})
+})
