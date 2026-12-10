@@ -39,7 +39,7 @@ export default function AtterrisageScreen(): JSX.Element {
       })
   }, []);
 
-  console.log(missionsList)
+ // console.log(missionsList)
 
   const detailMission = missionsList.map((mission, i) => {
     return (

@@ -134,6 +134,7 @@ export default function LuneScreen(): JSX.Element {
       </TouchableOpacity>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={styles.title}>La Lune</Text>
+        <View style={styles.line} />
         <Text style={styles.presentation}>Seul satellite naturel de la Terre, la Lune gravite à environ 384 400 km de nous.
           Elle nous montre toujours la même face et ne brille qu'en reflétant la lumière du Soleil.
           Tous les 29,5 jours, elle passe par 8 phases, de la nouvelle lune à la pleine lune.
@@ -142,7 +143,7 @@ export default function LuneScreen(): JSX.Element {
 
         {moon && (
           <View style={styles.moon}>
-            <SvgXml xml={moon.moon_visual.svg} width={200} height={200} />
+            <SvgXml xml={moon.moon_visual.svg} width={150} height={150} />
             <Text style={styles.moonName}>{PHASE_NAME[moon.phase.name] ?? moon.phase.name}</Text>
             <Text style={styles.detail}>Illumination : {Math.round(moon.phase.illumination * 100)} %</Text>
             <Text style={styles.detail}>Distance actuelle : {moon.phase.distance_km} </Text>
@@ -157,6 +158,11 @@ export default function LuneScreen(): JSX.Element {
 
             <TouchableOpacity onPress={() => navigation.navigate("Phase", { moon: moon })} style={styles.buttonPhase}>
               <Text style={styles.subtitle}>Découvrir les phases de la Lune</Text>
+            </TouchableOpacity>
+
+            
+            <TouchableOpacity  style={styles.buttonPhase}>
+              <Text style={styles.subtitle}>Quiz</Text>
             </TouchableOpacity>
           </View>
       </View>
@@ -191,7 +197,7 @@ const styles = StyleSheet.create({
   },
   moon: {
     alignItems: 'center',
-    gap: 12,
+    gap: 1,
   },
   moonName: {
     fontSize: 22,
@@ -209,20 +215,22 @@ const styles = StyleSheet.create({
   buttonPhase: {
     textAlign: 'center',
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: 10,
     backgroundColor: '#211545',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#e1daee',
-    padding: 12,
-    margin: 14,
+    padding: 8,
+    margin: 8,
   },
   subtitle: {
     color: '#e1daee',
     fontSize: 12,
     fontFamily: 'Manrope_400Regular',
     marginBottom: 6,
-  },button: {
+  },
+  
+  button: {
    justifyContent: 'space-around',
    },
 })
