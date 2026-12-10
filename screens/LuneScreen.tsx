@@ -79,8 +79,8 @@ export default function LuneScreen(): JSX.Element {
   }, [dispatch]);
 
   // Appel à l'API dès que la position est connue (une seule fois)
-  useEffect(() => {
-    if (!currentPosition || moon) return;
+ const handleMoonPhase = () => {				   
+    if (!currentPosition) return;
 
     (async () => {
       try {
@@ -114,7 +114,15 @@ export default function LuneScreen(): JSX.Element {
         console.error("Récupération de la Lune impossible", error);
       }
     })();
-  }, [currentPosition, moon]);
+    }
+
+  //console.log("base de données API", moon)
+  // Appel à l'API dès que la position est connue (une seule fois)
+  useEffect(() => {
+    if (currentPosition && !moon) {
+      handleMoonPhase();
+    }
+  }, [currentPosition]);
 
   //console.log("base de données API", moon)
 
@@ -142,13 +150,15 @@ export default function LuneScreen(): JSX.Element {
            
           </View>
         )}
-      <TouchableOpacity onPress={() => navigation.navigate("Atterrisage")} style={styles.buttonPhase}>
+      <View style={styles.button}>
+      <TouchableOpacity onPress={() => navigation.navigate("Atterrissage")} style={styles.buttonPhase}>
                <Text style={styles.subtitle}>Site d'atterrissage sur la Lune</Text>
             </TouchableOpacity>
 
             <TouchableOpacity onPress={() => navigation.navigate("Phase", { moon: moon })} style={styles.buttonPhase}>
               <Text style={styles.subtitle}>Découvrir les phases de la Lune</Text>
             </TouchableOpacity>
+          </View>
       </View>
     </SafeAreaView>
   );
@@ -212,5 +222,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: 'Manrope_400Regular',
     marginBottom: 6,
-  },
-})
+  },button: {
+   justifyContent: 'space-around',
+   },
+})

@@ -20,7 +20,7 @@ export default function PlanetsScreen() : JSX.Element {
         fetch(`${process.env.EXPO_PUBLIC_API_URL}/planets`)
             .then((response) => response.json())
             .then((data) => {
-                // console.log('Réponse du GET :', data);
+                console.log('Réponse du GET :', data);
                 if (data.result) {
                     setListPlanets(data.planets);
                 }
@@ -54,7 +54,9 @@ export default function PlanetsScreen() : JSX.Element {
             <ScrollView contentContainerStyle={styles.grid}>
                 {planet}
             </ScrollView>
-    
+            <TouchableOpacity  style={styles.buttonPhase}>
+                                  <Text style={styles.buttonText}>Quiz</Text>
+            </TouchableOpacity>    
         </SafeAreaView>
     );
 }
@@ -94,5 +96,25 @@ const styles = StyleSheet.create({
     cardButton: {
         width: '48%',
     },
+
+    buttonPhase: {
+    textAlign: 'center',
+    alignItems: 'center',
+    marginTop: 10,
+    backgroundColor: '#211545',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#e1daee',
+    padding: 10,
+    marginHorizontal: 10,
+    marginBottom: -5,
+  },
+
+  buttonText: {
+    color: '#e1daee',
+    fontSize: 18,
+    fontFamily: 'Manrope_700Bold',
+   
+  }
 
 })

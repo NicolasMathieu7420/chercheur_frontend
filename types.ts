@@ -6,19 +6,6 @@ export type TabParamList = {
   Compte: undefined;
 };
 
-// Réponse de l'API freeastroapi /moon/phase (seuls les champs utilisés sont typés)
-export type MoonData = {
-  phase: { name: string; illumination: number };
-  distance_km: number;
-  moon_visual: { svg: string };
-  next_phases: {
-    new_moon: string;
-    first_quarter: string;
-    full_moon: string;
-    last_quarter: string;
-  };
-};
-
 export type RootStackParamList = {
   Home: undefined;
   SignUp: undefined;
@@ -32,5 +19,5 @@ export type RootStackParamList = {
   Carte: undefined;
   Calibration: undefined;
   Phase: {moon: any};
-  Atterrisage: undefined;
+  Atterrissage: undefined;
 };
