@@ -20,4 +20,6 @@ export type RootStackParamList = {
   Calibration: undefined;
   Phase: {moon: any};
   Atterrissage: undefined;
+  Top10Stars: undefined;
+  Quiz: undefined;
 };

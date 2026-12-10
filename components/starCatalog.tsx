@@ -135,7 +135,7 @@ export const STARS: CatalogStar[] = [
   S('Mimosa', '12 47 43', '-59 41', 1.25),
   S('Gacrux', '12 31 10', '-57 07', 1.6),
   S('delCru', '12 15 09', '-58 45', 2.8),
-  S('RigilKent', '14 39 36', '-60 50', -0.27, 'Alpha du Centaure'),
+  S('Rigil Kentaurus', '14 39 36', '-60 50', -0.27, 'Alpha du Centaure'),
   S('Hadar', '14 03 49', '-60 22', 0.61),
   // Pégase + Andromède
   S('Markab', '23 04 46', '15 12', 2.48),
@@ -153,6 +153,8 @@ export const STARS: CatalogStar[] = [
   S('Fomalhaut', '22 57 39', '-29 37', 1.16, 'Fomalhaut'),
   S('Canopus', '6 23 57', '-52 42', -0.74, 'Canopus'),
   S('Achernar', '1 37 43', '-57 14', 0.46, 'Achernar'),
+  S('Miaplacidus', '9 13 12', '-69 43', 1.67),
+  S('Alnair', '22 08 14', '-46 58', 1.74),
 ];
 
 export const CONSTELLATIONS: CatalogConstellation[] = [

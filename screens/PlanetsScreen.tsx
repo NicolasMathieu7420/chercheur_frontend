@@ -13,7 +13,6 @@ export default function PlanetsScreen() : JSX.Element {
 
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
 
-
     const [listPlanets, setListPlanets] = useState<any[]>([]);
 
     useEffect(() => {
@@ -26,8 +25,6 @@ export default function PlanetsScreen() : JSX.Element {
                 }
             });
     }, []);
-
-
 
     const planet = listPlanets.map((data, i) => {
        // console.log(data)

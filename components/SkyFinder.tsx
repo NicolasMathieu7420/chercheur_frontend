@@ -1,4 +1,11 @@
-// SkyFinder.js — viseur céleste : caméra + capteurs + positions des planètes
+// SkyFinder.tsx — viseur céleste : caméra + capteurs + positions des astres
+//
+// Fonctionnement :
+//   1. Le GPS donne le lieu : on calcule où se trouve chaque astre dans le ciel.
+//   2. Les capteurs (accéléromètre + boussole) donnent la direction visée par le téléphone.
+//   3. En comparant les deux, on dessine les astres au bon endroit sur l'image de la caméra
+//      et on guide l'utilisateur vers sa cible.
+//
 // Dépendances :
 //   npx expo install expo-camera expo-sensors expo-location react-native-svg
 //   npm install astronomy-engine
@@ -9,8 +16,9 @@ import { useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Svg, { Circle, G, Polygon, Text as SvgText } from 'react-native-svg';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { horizontalToVector, project, pointingDirection, wrap180 } from './skyMath';
+import { horizontalToVector, vectorToHorizontal, project, pointingDirection, wrap180 } from './skyMath';
 import { computeSky } from './skyStars';
+import { STARS } from './starCatalog';
 import SkyLayer, { type Sky } from './SkyLayer';
 import { computePositions, LABELS, type BodyName, type BodyPosition } from './skyBodies';
 import { useObserverLocation, useSkyFrame } from './useSkyFrame';
@@ -19,31 +27,52 @@ import type { RootStackParamList } from '../types';
 import { useSelector } from 'react-redux';
 import type { TargetState } from '../reducers/target';
 
-type Marker = BodyPosition & { isTarget: boolean; x: number; y: number };
+// Astre affichable dans le viseur : Soleil, Lune, planète ou étoile
+type SkyObject = { name: string; label: string; az: number; alt: number };
+// Astre visible à l'écran : (x, y) = sa position en pixels
+type Marker = SkyObject & { isTarget: boolean; x: number; y: number };
+// Flèche de guidage quand la cible est hors champ : position en pixels et rotation en degrés
 type Arrow = { x: number; y: number; deg: number };
 
 export default function SkyFinder() {
-  // Nom français choisi ailleurs dans l'appli (ex. 'Lune', 'Vénus'), "" si aucun
+  // Nom choisi ailleurs dans l'appli (ex. 'Lune', 'Vénus', 'Sirius'), "" si aucun
   const selectedTarget = useSelector((state: { target: TargetState }) => state.target.value.target);
   const { width, height } = useWindowDimensions();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  // ---- Capteurs et autorisations ----
   const [camPermission, requestCamPermission] = useCameraPermissions();
   const { calibration, ready: calibrationReady } = useCalibration();
+  // location : position GPS ; declRef : écart entre nord magnétique et nord géographique
   const { location, error, declRef } = useObserverLocation();
+  // frame : orientation du téléphone (axes Est, Nord, Zénith), mise à jour ~15 fois par seconde.
+  // C'est elle qui redessine l'écran quand on bouge le téléphone.
   const frame = useSkyFrame(calibration, declRef);
+  // ---- État de l'écran ----
+  // Azimut (az) : direction sur l'horizon, 0° = nord, 90° = est.
+  // Hauteur (alt) : angle au-dessus de l'horizon, 90° = au-dessus de la tête, négatif = sous l'horizon.
   const [positions, setPositions] = useState<BodyPosition[]>([]);
-  const [target, setTarget] = useState<BodyName>('Mars');
+  // Nom de l'astre visé : nom anglais pour le système solaire, id du catalogue pour une étoile
+  const [target, setTarget] = useState<string>('Mars');
+  // Étoiles et constellations à dessiner
   const [sky, setSky] = useState<Sky | null>(null);
   const [showLines, setShowLines] = useState(true);
+  // true si l'utilisateur a fermé la proposition de calibration
   const [promptDismissed, setPromptDismissed] = useState(false);
+  // true si cet écran est affiché au premier plan
   const isFocused = useIsFocused();
 
-  // Vise l'astre choisi dans l'appli : on retrouve son nom anglais (BodyName) via LABELS.
+  // Étoile du catalogue correspondant au nom choisi (par id 'Vega' ou par nom français 'Véga')
+  const selectedStar = STARS.find((s) => s.id === selectedTarget || s.name === selectedTarget);
+  const selectedStarId = selectedStar?.id;
+
+  // Vise l'astre choisi dans l'appli : on retrouve son nom anglais (BodyName) via LABELS,
+  // sinon on cherche une étoile du catalogue.
   // Les noms sans astre correspondant (ex. 'Terre') sont ignorés.
   useEffect(() => {
     const body = (Object.keys(LABELS) as BodyName[]).find((b) => LABELS[b] === selectedTarget);
     if (body) setTarget(body);
-  }, [selectedTarget]);
+    else if (selectedStarId) setTarget(selectedStarId);
+  }, [selectedTarget, selectedStarId]);
 
   // Champ de vision de l'aperçu caméra, corrigé par la calibration
   const FOV_H = BASE_FOV_H * calibration.fovScale;
@@ -55,6 +84,7 @@ export default function SkyFinder() {
     const update = () => {
       const now = new Date();
       setPositions(computePositions(location, now));
+      // 4.5 = magnitude maximale : on ne garde que les étoiles assez brillantes
       setSky(computeSky(location, now, 4.5));
     };
     update();
@@ -62,6 +92,7 @@ export default function SkyFinder() {
     return () => clearInterval(id);
   }, [location]);
 
+  // Autorisation caméra : en cours de chargement, puis refusée ou pas encore demandée
   if (!camPermission) return <View style={styles.center} />;
   if (!camPermission.granted) {
     return (
@@ -74,25 +105,41 @@ export default function SkyFinder() {
     );
   }
 
+  // À partir d'ici, tout est recalculé à chaque rendu.
+  // Direction vers laquelle pointe la caméra (null tant que les capteurs n'ont rien envoyé)
   const cam = frame ? pointingDirection(frame) : null;
-  const targetPos = positions.find((p) => p.name === target);
+  // Astres du système solaire + l'étoile choisie dans l'appli, s'il y en a une
+  const objects: SkyObject[] = positions.map((p) => ({ ...p, label: LABELS[p.name] }));
+  const skyStar = sky?.stars.find((s) => s.id === selectedStarId);
+  if (skyStar) {
+    objects.push({ name: skyStar.id, label: skyStar.name ?? skyStar.id, ...vectorToHorizontal(skyStar.w) });
+  }
+  // Position de la cible dans le ciel
+  const targetPos = objects.find((p) => p.name === target);
+  // Centre de l'écran en pixels
   const cx = width / 2;
   const cy = height / 2;
 
+  // ---- Où dessiner chaque astre ? ----
+  // Astre dans le champ de la caméra -> un marqueur ; cible hors champ -> une flèche au bord.
   const markers: Marker[] = [];
   let arrow: Arrow | null = null;
   if (frame) {
     // boucle for...of (et non forEach) pour que TypeScript voie l'affectation de `arrow`
-    for (const p of positions) {
+    for (const p of objects) {
+      // Passe d'une direction dans le ciel à une position sur l'écran
       const pr = project(frame, horizontalToVector(p.az, p.alt), FOV_H, FOV_V);
       const isTarget = p.name === target;
       if (pr.visible) {
         markers.push({
           ...p, isTarget,
+          // xN et yN vont de -1 à 1, on les convertit en pixels.
+          // "-" pour y car à l'écran l'axe vertical descend.
           x: cx + pr.xN * cx,
           y: cy - pr.yN * cy,
         });
       } else if (isTarget) {
+        // La flèche est placée sur un cercle autour du centre, dans la direction de la cible
         const r = Math.min(width, height) * 0.35;
         arrow = {
           x: cx + Math.cos(pr.screenAngle) * r,
@@ -103,10 +150,14 @@ export default function SkyFinder() {
     }
   }
 
+  // ---- Texte de guidage, ex. "droite 25° · monte 10°" ----
   let hint = '';
   if (cam && targetPos) {
+    // Écart entre la cible et la visée. wrap180 donne le chemin le plus court
+    // (de 350° à 10° : +20° et non -340°).
     const dAz = wrap180(targetPos.az - cam.az);
     const dAlt = targetPos.alt - cam.alt;
+    // À moins de 3° d'écart, on considère que c'est aligné
     const h = Math.abs(dAz) < 3 ? '' : `${dAz > 0 ? 'droite' : 'gauche'} ${Math.abs(dAz).toFixed(0)}°`;
     const v = Math.abs(dAlt) < 3 ? '' : `${dAlt > 0 ? 'monte' : 'descends'} ${Math.abs(dAlt).toFixed(0)}°`;
     hint = h || v ? [h, v].filter(Boolean).join(' · ') : 'Dans le viseur !';
@@ -128,6 +179,7 @@ export default function SkyFinder() {
         {/* réticule central */}
         <Circle cx={cx} cy={cy} r={22} stroke="white" strokeWidth={1.5} fill="none" opacity={0.7} />
 
+        {/* Un cercle et un nom par astre visible : jaune pour la cible, bleu pour les autres */}
         {markers.map((m) => (
           <G key={m.name}>
             <Circle
@@ -138,11 +190,12 @@ export default function SkyFinder() {
               x={m.x + 22} y={m.y + 5} fill={m.isTarget ? '#ffd23f' : '#9ad1ff'}
               fontSize={m.isTarget ? 18 : 14} fontWeight="bold"
             >
-              {LABELS[m.name]}
+              {m.label}
             </SvgText>
           </G>
         ))}
 
+        {/* Flèche vers la cible quand elle est hors champ */}
         {arrow && (
           <G transform={`translate(${arrow.x}, ${arrow.y}) rotate(${arrow.deg})`}>
             <Polygon points="-10,-16 22,0 -10,16" fill="#ffd23f" opacity={0.9} />
@@ -150,6 +203,7 @@ export default function SkyFinder() {
         )}
       </Svg>
 
+      {/* Panneau du haut : retour, calibration, visée actuelle et guidage */}
       <View style={styles.topPanel}>
         <TouchableOpacity onPress={() => navigation.goBack()} >
                         <FontAwesome6 name='circle-arrow-left' color='#B46EA6' size={28} />
@@ -166,12 +220,13 @@ export default function SkyFinder() {
         )}
         {targetPos && (
           <Text style={styles.text}>
-            {LABELS[target]} : az {targetPos.az.toFixed(0)}° · haut. {targetPos.alt.toFixed(0)}°
+            {targetPos.label} : az {targetPos.az.toFixed(0)}° · haut. {targetPos.alt.toFixed(0)}°
           </Text>
         )}
         <Text style={styles.hint}>{hint}</Text>
       </View>
 
+      {/* Barre du bas : affichage des constellations et choix de l'astre visé */}
       <ScrollView horizontal style={styles.bottomBar} contentContainerStyle={styles.bottomContent}>
         <Pressable
           onPress={() => setShowLines((v) => !v)}
@@ -179,13 +234,14 @@ export default function SkyFinder() {
         >
           <Text style={styles.chipText}>Constellations</Text>
         </Pressable>
-        {positions.map((p) => (
+        {objects.map((p) => (
           <Pressable
             key={p.name}
             onPress={() => setTarget(p.name)}
+            // bouton doré = cible, transparent = astre sous l'horizon
             style={[styles.chip, p.name === target && styles.chipActive, p.alt < 0 && styles.chipBelow]}
           >
-            <Text style={styles.chipText}>{LABELS[p.name]}</Text>
+            <Text style={styles.chipText}>{p.label}</Text>
           </Pressable>
         ))}
       </ScrollView>
