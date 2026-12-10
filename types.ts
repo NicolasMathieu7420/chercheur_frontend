@@ -19,4 +19,5 @@ export type RootStackParamList = {
   Carte: undefined;
   Calibration: undefined;
   Phase: undefined;
+  Quiz: undefined;
 };

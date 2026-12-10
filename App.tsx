@@ -18,12 +18,12 @@ import ExplorerScreen from "./screens/ExplorerScreen";
 import CompteScreen from "./screens/CompteScreen";
 import CarteScreen from "./screens/CarteScreen";
 import ConstellationsScreen from "./screens/ConstellationsScreen";
-import LuneScreen from './screens/LuneScreen';
-import PlanetsScreen from './screens/PlanetsScreen';
-import DetailPlanetScreen from './screens/DetailPlanetScreen';
-import CalibrationScreen from './screens/CalibrationScreen';
-import PhaseMoonScreen from './screens/PhaseMoonScreen'
-
+import LuneScreen from "./screens/LuneScreen";
+import PlanetsScreen from "./screens/PlanetsScreen";
+import DetailPlanetScreen from "./screens/DetailPlanetScreen";
+import CalibrationScreen from "./screens/CalibrationScreen";
+import PhaseMoonScreen from "./screens/PhaseMoonScreen";
+import QuizScreen from "./screens/QuizScreen";
 import { RootStackParamList } from "./types";
 
 import { FontAwesome6 } from "@expo/vector-icons";
@@ -44,7 +44,11 @@ const ExploreStack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 export default function App(): JSX.Element {
-  const [fontsLoaded] = useFonts({ Manrope_400Regular, Manrope_700Bold, Manrope_800ExtraBold });
+  const [fontsLoaded] = useFonts({
+    Manrope_400Regular,
+    Manrope_700Bold,
+    Manrope_800ExtraBold,
+  });
 
   const ExplorerStack = () => {
     return (
@@ -54,7 +58,8 @@ export default function App(): JSX.Element {
         <Stack.Screen name="Constellations" component={ConstellationsScreen} />
         <Stack.Screen name="Lune" component={LuneScreen} />
         <Stack.Screen name="Detail" component={DetailPlanetScreen} />
-        <Stack.Screen name="Phase" component={PhaseMoonScreen}/>
+        <Stack.Screen name="Phase" component={PhaseMoonScreen} />
+        <Stack.Screen name="Quiz" component={QuizScreen} />
       </Stack.Navigator>
     );
   };
@@ -84,7 +89,11 @@ export default function App(): JSX.Element {
         })}
       >
         <Tab.Screen name="Explorer" component={ExplorerStack} />
-        <Tab.Screen name="Carte" component={CarteScreen}  options={{ tabBarLabel: 'Carte du ciel' }}/>
+        <Tab.Screen
+          name="Carte"
+          component={CarteScreen}
+          options={{ tabBarLabel: "Carte du ciel" }}
+        />
         <Tab.Screen name="Compte" component={CompteScreen} />
       </Tab.Navigator>
     );
@@ -99,8 +108,8 @@ export default function App(): JSX.Element {
             <Stack.Screen name="SignUp" component={SignUpScreen} />
             <Stack.Screen name="SignIn" component={SignInScreen} />
             <Stack.Screen name="TabNavigator" component={TabNavigator} />
-            <Stack.Screen name="Carte" component={CarteScreen}/>
-            <Stack.Screen name="Calibration" component={CalibrationScreen}/>
+            <Stack.Screen name="Carte" component={CarteScreen} />
+            <Stack.Screen name="Calibration" component={CalibrationScreen} />
           </Stack.Navigator>
         </ThemeProvider>
       </NavigationContainer>
