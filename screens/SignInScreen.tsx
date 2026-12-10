@@ -11,12 +11,22 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FontAwesome6 } from "@expo/vector-icons";
-import { Text, Input, Button, useTheme } from "../ui-kit/src";
+import { Text, Input, useTheme } from "../ui-kit/src";
 import { useDispatch } from "react-redux";
 import { updateUser } from "../reducers/user";
 import type { RootStackParamList } from "../types";
-
+import StarryBackground from "../components/StarryBackground";
+import { StarryThemeProvider } from "../ui-kit/src/theme/ThemeProvider";
+import AnimatedOrbit from "../components/AnimatedOrbit";
 export default function SignInScreen() {
+  return (
+    <StarryThemeProvider>
+      <SignInContent />
+    </StarryThemeProvider>
+  );
+}
+
+function SignInContent() {
   const theme = useTheme();
   const dispatch = useDispatch();
   const navigation =
@@ -122,91 +132,95 @@ export default function SignInScreen() {
   };
 
   return (
-    <SafeAreaView
-      style={[styles.container, { backgroundColor: theme.colors.bg }]}
-    >
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <ScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
+    <View style={styles.container}>
+      <StarryBackground />
+
+      <SafeAreaView style={styles.container}>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-          <TouchableOpacity
-            style={styles.back}
-            onPress={() => navigation.goBack()}
-            accessibilityLabel="Retour"
+          <ScrollView
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
           >
-            <FontAwesome6
-              name="circle-arrow-left"
-              size={28}
-              color={theme.colors.tabBar}
-            />
-          </TouchableOpacity>
-
-          <Text variant="h2">Se connecter</Text>
-
-          <View
-            style={[styles.separator, { backgroundColor: theme.colors.border }]}
-          />
-
-          <Text variant="bodyLg" style={styles.description}>
-            Retrouve ton compte et enregistre tes prochains scores.
-          </Text>
-
-          <View style={styles.form}>
-            <Input
-              label="Adresse e-mail"
-              placeholder="exemple@mail.fr"
-              value={email}
-              onChangeText={setEmail}
-              error={emailError}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              size="lg"
-            />
-
-            <Input
-              label="Mot de passe"
-              placeholder="Ton mot de passe"
-              value={password}
-              onChangeText={setPassword}
-              error={passwordError}
-              secureTextEntry
-              size="lg"
-            />
-          </View>
-
-          <Text style={styles.forgotPassword}>Mot de passe oublié ?</Text>
-
-          <View style={styles.buttons}>
-            {serverError !== "" && (
-              <Text style={{ color: theme.colors.text, textAlign: "center" }}>
-                {serverError}
-              </Text>
-            )}
-
-            <Button
-              fullWidth
-              size="lg"
-              onPress={handleSignIn}
-              loading={isSubmitting}
+            <TouchableOpacity
+              style={styles.back}
+              onPress={() => navigation.goBack()}
+              accessibilityLabel="Retour"
             >
-              Se connecter
-            </Button>
-            <Text style={styles.footer}>ou</Text>
+              <FontAwesome6
+                name="circle-arrow-left"
+                size={28}
+                color={theme.colors.tabBar}
+              />
+            </TouchableOpacity>
 
-            <Text
-              style={styles.footer}
-              onPress={() => navigation.navigate("SignUp")}
-            >
-              Créer un compte
+            <Text variant="h2">Se connecter</Text>
+
+            <View
+              style={[
+                styles.separator,
+                { backgroundColor: theme.colors.border },
+              ]}
+            />
+
+            <Text variant="bodyLg" style={styles.description}>
+              Retrouve ton compte et enregistre tes prochains scores.
             </Text>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+
+            <View style={styles.form}>
+              <Input
+                label="Adresse e-mail"
+                placeholder="exemple@mail.fr"
+                value={email}
+                onChangeText={setEmail}
+                error={emailError}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                size="lg"
+              />
+
+              <Input
+                label="Mot de passe"
+                placeholder="Ton mot de passe"
+                value={password}
+                onChangeText={setPassword}
+                error={passwordError}
+                secureTextEntry
+                size="lg"
+              />
+            </View>
+
+            <Text style={styles.forgotPassword}>Mot de passe oublié ?</Text>
+
+            <View style={styles.buttons}>
+              {serverError !== "" && (
+                <Text style={{ color: theme.colors.text, textAlign: "center" }}>
+                  {serverError}
+                </Text>
+              )}
+
+              <AnimatedOrbit
+                label="Se connecter"
+                size={240}
+                fontSize={16}
+                onPress={handleSignIn}
+                loading={isSubmitting}
+              />
+              <Text style={styles.footer}>ou</Text>
+
+              <Text
+                style={styles.footer}
+                onPress={() => navigation.navigate("SignUp")}
+              >
+                Créer un compte
+              </Text>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </View>
   );
 }
 
