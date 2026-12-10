@@ -1,12 +1,10 @@
-import React, { JSX, useState } from 'react';
+import React, { JSX, useState, useEffect } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { View, StyleSheet, Text, TouchableOpacity, Image, ScrollView } from 'react-native';
-import { useEffect } from 'react';
 import { FontAwesome6 } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
-import { useRoute, RouteProp } from '@react-navigation/native';
 import StarryBackground from "../components/StarryBackground";
 
 type Phase = {

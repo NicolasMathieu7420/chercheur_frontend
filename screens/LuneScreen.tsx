@@ -1,11 +1,10 @@
-import React, { JSX } from 'react'
+import React, { JSX,useEffect, useState } from 'react'
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
-import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import * as Location from 'expo-location';
 import { SvgXml } from 'react-native-svg';
@@ -74,10 +73,11 @@ export default function LuneScreen(): JSX.Element {
       isMounted = false;
       subscription?.remove();
     };
-  }, []);
+  }, [dispatch]);
 
-  const handleMoonPhase = () => {
-    if (!currentPosition) return;
+  // Appel à l'API dès que la position est connue (une seule fois)
+  useEffect(() => {
+    if (!currentPosition || moon) return;
 
     (async () => {
       try {
@@ -111,16 +111,9 @@ export default function LuneScreen(): JSX.Element {
         console.error("Récupération de la Lune impossible", error);
       }
     })();
-  }
-
+  }, [currentPosition, moon]);
 
   //console.log("base de données API", moon)
-  // Appel à l'API dès que la position est connue (une seule fois)
-  useEffect(() => {
-    if (currentPosition && !moon) {
-      handleMoonPhase();
-    }
-  }, [currentPosition]);
 
   return (
     <SafeAreaView style={styles.container}>
