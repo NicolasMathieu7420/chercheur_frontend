@@ -49,13 +49,14 @@ export default function PhaseMoonScreen(): JSX.Element {
         fetch(`${process.env.EXPO_PUBLIC_API_URL}/phases/`)
             .then((response) => response.json())
             .then((data) => {
-                // console.log('Réponse du GET :', data);
-                if (data.result) {
-                    //console.log(data)
-                    setPhases(data.phases)
-
+                //* l'application crasher et donner undefined sur le map ligne 74. mise en place de Array pour bien creer un tableau.
+                if (data.result && Array.isArray(data.phases)) {
+                    setPhases(data.phases);
+                } else {
+                    console.error("Réponse inattendue du serveur :", data);
                 }
-            });
+            })
+            .catch((error) => console.error("Serveur injoignable :", error));
     }, []);
     // console.log("test affichage phases", phases)
 
@@ -278,9 +279,9 @@ const styles = StyleSheet.create({
     },
     infosPhase: {
         marginBottom: 8,            // espace entre le bloc info et le bloc dates
-       
+
     },
-    
+
     date: {
         fontFamily: 'Manrope_700Bold',
         fontSize: 13,
