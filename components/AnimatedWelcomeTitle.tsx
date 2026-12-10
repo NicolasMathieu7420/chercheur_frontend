@@ -8,7 +8,13 @@ import Svg, {
   Text as SvgText,
 } from "react-native-svg";
 
-export default function AnimatedWelcomeTitle() {
+export default function AnimatedWelcomeTitle({
+  firstLine = "CHASSEUR",
+  secondLine = "D'ÉTOILES",
+}: {
+  firstLine?: string;
+  secondLine?: string;
+}) {
   const [position, setPosition] = useState(-110);
 
   useEffect(() => {
@@ -33,7 +39,7 @@ export default function AnimatedWelcomeTitle() {
       style={styles.container}
       accessible
       accessibilityRole="header"
-      accessibilityLabel="Chasseur d'étoiles"
+      accessibilityLabel={`${firstLine} ${secondLine}`}
     >
       <Svg width="100%" height={90} viewBox="0 0 340 90">
         <Defs>
@@ -61,7 +67,7 @@ export default function AnimatedWelcomeTitle() {
           textAnchor="middle"
           fill="url(#titleReflection)"
         >
-          CHASSEUR
+          {firstLine}
         </SvgText>
 
         <SvgText
@@ -72,7 +78,7 @@ export default function AnimatedWelcomeTitle() {
           textAnchor="middle"
           fill="url(#titleReflection)"
         >
-          D'ÉTOILES
+          {secondLine}
         </SvgText>
       </Svg>
     </View>
