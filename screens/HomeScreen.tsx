@@ -1,15 +1,40 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { View, StyleSheet, ScrollView, Image } from "react-native";
+import { View, StyleSheet, ScrollView, Image, Animated } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, Button, useTheme } from "../ui-kit/src";
-import { RootStackParamList } from '../types';
+import { RootStackParamList } from "../types";
+import StarryBackground from "../components/StarryBackground";
+import AnimatedExploreButton from "../components/AnimatedExploreButton";
+import AnimatedWelcomeTitle from "../components/AnimatedWelcomeTitle";
 
+import { StarryThemeProvider } from "../ui-kit/src/theme/ThemeProvider";
 export default function HomeScreen() {
+  return (
+    <StarryThemeProvider>
+      <HomeContent />
+    </StarryThemeProvider>
+  );
+}
+
+function HomeContent() {
   const theme = useTheme();
   const [pictureUrl, setPictureUrl] = useState<string | null>(null);
+  const entrance = useRef(new Animated.Value(0)).current;
 
+  useEffect(() => {
+    const animation = Animated.timing(entrance, {
+      toValue: 1,
+      duration: 1000,
+      useNativeDriver: true,
+      isInteraction: false,
+    });
+
+    animation.start();
+
+    return () => animation.stop();
+  }, [entrance]);
   useEffect(() => {
     (async () => {
       try {
@@ -40,67 +65,74 @@ export default function HomeScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   return (
-    <SafeAreaView
-      style={[styles.container, { backgroundColor: theme.colors.bg }]}
-    >
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text variant="h2">Bienvenue</Text>
+    <View style={styles.container}>
+      <StarryBackground />
 
-        <View
-          style={[styles.separator, { backgroundColor: theme.colors.border }]}
-        />
+      <SafeAreaView style={styles.container}>
+        <ScrollView contentContainerStyle={styles.content}>
+          <Animated.View style={[styles.presentation, { opacity: entrance }]}>
+            <Text style={styles.tagline}>TON GUIDE DU CIEL NOCTURNE</Text>
 
-        <View style={styles.presentation}>
-          <Text variant="h1" style={styles.title}>
-            {"CHASSEUR\nD'ÉTOILES"}
-          </Text>
+            <AnimatedWelcomeTitle />
 
-          {pictureUrl ? (
-            <Image
-              source={{ uri: pictureUrl }}
-              style={[styles.picture, { borderRadius: theme.radius.md }]}
-              resizeMode="cover"
+            {pictureUrl ? (
+              <Image
+                source={{ uri: pictureUrl }}
+                style={[styles.picture, { borderRadius: theme.radius.md }]}
+                resizeMode="cover"
+              />
+            ) : (
+              <View style={styles.picture} />
+            )}
+
+            <AnimatedExploreButton
+              onPress={() => navigation.navigate("TabNavigator")}
             />
-          ) : (
-            <View style={styles.picture} />
-          )}
+          </Animated.View>
 
-          <Text variant="bodyLg" style={styles.centeredText}>
-            Découvre le ciel à ton rythme.
-          </Text>
-        </View>
-
-        <View style={styles.buttons}>
-          <Button
-            fullWidth
-            size="lg"
-            onPress={() => navigation.navigate("TabNavigator")}
+          <Animated.View
+            style={[
+              styles.buttons,
+              {
+                opacity: entrance.interpolate({
+                  inputRange: [0, 0.3, 1],
+                  outputRange: [0, 0, 1],
+                }),
+              },
+            ]}
           >
-            Commencer à explorer
-          </Button>
+            <Button
+              fullWidth
+              size="lg"
+              onPress={() => navigation.navigate("SignUp")}
+            >
+              Créer un compte
+            </Button>
 
-          <Button
-            fullWidth
-            size="lg"
-            onPress={() => navigation.navigate("SignUp")}
+            <Button
+              fullWidth
+              size="lg"
+              onPress={() => navigation.navigate("SignIn")}
+            >
+              Se connecter
+            </Button>
+          </Animated.View>
+
+          <Animated.View
+            style={{
+              opacity: entrance.interpolate({
+                inputRange: [0, 0.6, 1],
+                outputRange: [0, 0, 1],
+              }),
+            }}
           >
-            Créer un compte
-          </Button>
-
-          <Button
-            fullWidth
-            size="lg"
-            onPress={() => navigation.navigate("SignIn")}
-          >
-            Se connecter
-          </Button>
-        </View>
-
-        <Text variant="bodySm" style={styles.footer}>
-          Un compte permet de garder tes scores.
-        </Text>
-      </ScrollView>
-    </SafeAreaView>
+            <Text variant="bodySm" style={styles.footer}>
+              Un compte permet de garder tes scores.
+            </Text>
+          </Animated.View>
+        </ScrollView>
+      </SafeAreaView>
+    </View>
   );
 }
 
@@ -112,40 +144,37 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     paddingHorizontal: 24,
-    paddingTop: 32,
-    paddingBottom: 40,
-  },
-
-  separator: {
-    height: 1,
-    marginTop: 12,
+    paddingTop: 24,
+    paddingBottom: 24,
   },
 
   presentation: {
     alignItems: "center",
-    gap: 24,
-    marginTop: 32,
-    marginBottom: 32,
+    gap: 20,
+    marginTop: 20,
+    marginBottom: 24,
+  },
+
+  tagline: {
+    color: "#C4B5FD",
+    fontSize: 12,
+    fontWeight: "600",
+    letterSpacing: 2,
+    textAlign: "center",
   },
 
   title: {
     width: "100%",
     textAlign: "center",
-  },
-
-  star: {
-    fontSize: 90,
-    lineHeight: 105,
-    textAlign: "center",
+    color: "#FFFFFF",
+    fontSize: 36,
+    fontWeight: "800",
+    lineHeight: 42,
   },
 
   picture: {
     width: "100%",
-    height: 105,
-  },
-
-  centeredText: {
-    textAlign: "center",
+    height: 270,
   },
 
   buttons: {
@@ -155,6 +184,7 @@ const styles = StyleSheet.create({
   },
 
   footer: {
+    color: "#FFFFFF",
     textAlign: "center",
     marginTop: 24,
   },

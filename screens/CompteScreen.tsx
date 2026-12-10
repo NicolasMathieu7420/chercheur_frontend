@@ -1,14 +1,27 @@
 import React from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
-import { View, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
+import { View, StyleSheet, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { FontAwesome6 } from "@expo/vector-icons";
 import { Text, Button, useTheme } from "../ui-kit/src";
 import { useSelector, useDispatch } from "react-redux";
 import type { UserState } from "../reducers/user";
 import { resetUser } from "../reducers/user";
-
+import StarryBackground from "../components/StarryBackground";
+import AnimatedOrbit from "../components/AnimatedOrbit";
+import AnimatedQuizButton from "../components/AnimatedQuizButton";
+import AnimatedExploreButton from "../components/AnimatedExploreButton";
+import { StarryThemeProvider } from "../ui-kit/src/theme/ThemeProvider";
 export default function CompteScreen() {
+  return (
+    <StarryThemeProvider>
+      <CompteContent />
+    </StarryThemeProvider>
+  );
+}
+
+function CompteContent() {
   const theme = useTheme();
   const dispatch = useDispatch();
 
@@ -31,90 +44,87 @@ export default function CompteScreen() {
     });
   };
   return (
-    <SafeAreaView
-      edges={["top", "left", "right"]}
-      style={[styles.container, { backgroundColor: theme.colors.bg }]}
-    >
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text variant="h2">Mon compte</Text>
+    <View style={styles.container}>
+      <StarryBackground />
 
-        <View
-          style={[styles.separator, { backgroundColor: theme.colors.border }]}
-        />
+      <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
+        <ScrollView contentContainerStyle={styles.content}>
+          <Text variant="h2">Mon compte</Text>
 
-        <View style={styles.profile}>
           <View
-            style={[styles.avatar, { backgroundColor: theme.colors.primary }]}
+            style={[styles.separator, { backgroundColor: theme.colors.border }]}
+          />
+
+          <View
+            style={[
+              styles.profile,
+              user.token ? styles.connectedProfile : null,
+            ]}
           >
-            <Text variant="h1">{username.charAt(0).toUpperCase()}</Text>
+            <AnimatedOrbit
+              label={username.charAt(0).toUpperCase()}
+              size={240}
+              fontSize={48}
+            />
+
+            <Text variant="h2" style={styles.centeredText}>
+              Bienvenue, {username}
+            </Text>
+
+            <Text variant="bodyLg" style={styles.centeredText}>
+              Ton espace d'exploration
+            </Text>
           </View>
 
-          <Text variant="h2" style={styles.centeredText}>
-            Bienvenue, {username}
-          </Text>
-
-          <Text variant="bodyLg" style={styles.centeredText}>
-            Ton espace d'exploration
-          </Text>
-        </View>
-
-        <View
-          style={[
-            styles.results,
-            { backgroundColor: theme.colors.primarySoft },
-          ]}
-        >
-          {user.token ? (
-            <>
-              <Text variant="h3">Mes résultats</Text>
-              <Text variant="body">
-                Aucun quiz enregistré pour l'instant. Commence par découvrir un
-                thème.
-              </Text>
-            </>
-          ) : (
-            <>
-              <Text variant="body">
-                Teste tes connaissances sur la Lune, les planètes et les
-                constellations.
-              </Text>
-              <TouchableOpacity
-                style={{
-                  backgroundColor: theme.colors.primary,
-                  borderRadius: 10,
-                  padding: 14,
-                  alignItems: "center",
-                }}
-              >
-                <Text>Faire un quiz</Text>
-              </TouchableOpacity>
-            </>
-          )}
-        </View>
-
-        <View style={styles.buttons}>
-          <TouchableOpacity
-            onPress={() => navigation.navigate("Explorer")}
-            style={{
-              backgroundColor: theme.colors.primary,
-              borderRadius: 10,
-              height: 80,
-              justifyContent: "center",
-              alignItems: "center",
-            }}
-            accessibilityRole="button"
+          <View
+            style={[
+              styles.buttons,
+              user.token ? styles.connectedButtons : null,
+            ]}
           >
-            <Text variant="bodyLg">Explorer le ciel</Text>
-          </TouchableOpacity>
+            <AnimatedExploreButton
+              onPress={() => navigation.navigate("Explorer")}
+            />
 
-          {user.token && (
-            <Button fullWidth size="lg" onPress={handleLogout}>
-              Se déconnecter
-            </Button>
-          )}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+            <AnimatedQuizButton />
+
+            {user.token && (
+              <View
+                style={[
+                  styles.results,
+                  {
+                    backgroundColor: "#1B1850",
+                    borderWidth: 1,
+                    borderColor: "#A187D7",
+                  },
+                ]}
+              >
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 10,
+                  }}
+                >
+                  <FontAwesome6 name="trophy" size={22} color="#C4B5FD" />
+                  <Text variant="h3">Mes résultats</Text>
+                </View>
+
+                <Text variant="body">
+                  Aucun quiz enregistré pour l'instant.
+                </Text>
+              </View>
+            )}
+
+            {user.token && (
+              <Button fullWidth size="lg" onPress={handleLogout}>
+                Se déconnecter
+              </Button>
+            )}
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </View>
   );
 }
 
@@ -156,9 +166,9 @@ const styles = StyleSheet.create({
 
   results: {
     borderRadius: 10,
-    padding: 20,
-    gap: 12,
-    marginTop: 40,
+    padding: 12,
+    gap: 6,
+    marginTop: 0,
   },
 
   buttons: {
@@ -166,5 +176,18 @@ const styles = StyleSheet.create({
     paddingTop: 40,
     marginBottom: 40,
     gap: 16,
+  },
+
+  connectedProfile: {
+    gap: 12,
+    marginTop: 24,
+    marginBottom: 20,
+  },
+
+  connectedButtons: {
+    marginTop: 0,
+    paddingTop: 12,
+    marginBottom: 0,
+    gap: 12,
   },
 });
