@@ -142,13 +142,19 @@ export default function LuneScreen(): JSX.Element {
             <Text style={styles.detail}>Distance actuelle : {moon.phase.distance_km} </Text>
             <Text style={styles.detail}>Diamètre : 3 474 km</Text>
            
-            <TouchableOpacity onPress={() => navigation.navigate("Atterrisage")} style={styles.buttonPhase}>
+           <View style={styles.button}>
+            <TouchableOpacity onPress={() => navigation.navigate("Atterrissage")} style={styles.buttonPhase}>
                <Text style={styles.subtitle}>Site d'atterrissage sur la Lune</Text>
             </TouchableOpacity>
 
             <TouchableOpacity onPress={() => navigation.navigate("Phase", { moon: moon })} style={styles.buttonPhase}>
               <Text style={styles.subtitle}>Découvrir les phases de la Lune</Text>
             </TouchableOpacity>
+
+            <TouchableOpacity  style={styles.buttonPhase}>
+              <Text style={styles.subtitle}>Quiz</Text>
+            </TouchableOpacity>
+            </View>
           </View>
         )}
       </View>
@@ -198,6 +204,10 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
 
+   button: {
+justifyContent: 'space-around',
+   },
+
   buttonPhase: {
     textAlign: 'center',
     alignItems: 'center',
@@ -215,4 +225,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Manrope_400Regular',
     marginBottom: 6,
   },
+
+ 
 })

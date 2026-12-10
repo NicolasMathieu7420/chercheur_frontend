@@ -132,7 +132,7 @@ export default function PhaseMoonScreen(): JSX.Element {
                     </View>
                 )}
 
-                <View style={styles.datePhase}>
+                <View >
                     <Text style={styles.date}>Prochaines phases :</Text>
 
                     <View style={styles.row}>
@@ -287,7 +287,5 @@ const styles = StyleSheet.create({
         fontSize: 13,
         marginBottom: 5,
     },
-    datePhase :{
-        
-    }
+   
 })
