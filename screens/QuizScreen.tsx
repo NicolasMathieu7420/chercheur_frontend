@@ -204,7 +204,7 @@ function QuizContent({ quizName }: { quizName: string | null }) {
               />
             </TouchableOpacity>
 
-            <Text style={styles.tagline}>CHASSEUR D&apos;ÉTOILES</Text>
+            <Text style={styles.tagline}>CHERCHEUR D&apos;ÉTOILES</Text>
             <TouchableOpacity
               style={styles.accountAvatar}
               onPress={() => navigation.getParent()?.navigate("Compte")}

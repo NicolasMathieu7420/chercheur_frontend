@@ -29,12 +29,12 @@ const dispatch = useDispatch()
     fetch(`${process.env.EXPO_PUBLIC_API_URL}/planets`)
       .then((response) => response.json())
       .then((data) => {
-        console.log("Réponse du GET :", data);
+        //console.log("Réponse du GET :", data);
         if (data.result) {
           setListPlanets(data.planets);
         }
       });
-      dispatch(setQuiz("constellations"));
+      dispatch(setQuiz("planets"));
   }, []);
 
   const planet = listPlanets.map((data, i) => {
