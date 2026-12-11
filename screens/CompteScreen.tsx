@@ -86,7 +86,10 @@ function CompteContent() {
               onPress={() => navigation.navigate("Explorer")}
             />
 
-            <AnimatedQuizButton />
+            <AnimatedQuizButton
+              title="Challenge spatial"
+              showSubtitle={false}
+            />
 
             {user.token && (
               <View

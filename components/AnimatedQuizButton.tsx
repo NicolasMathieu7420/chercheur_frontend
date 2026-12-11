@@ -21,9 +21,15 @@ import Svg, {
 
 type Props = {
   onPress?: () => void;
+  title?: string;
+  showSubtitle?: boolean;
 };
 
-export default function AnimatedQuizButton({ onPress }: Props) {
+export default function AnimatedQuizButton({
+  onPress,
+  title = "Faire un quiz",
+  showSubtitle = true,
+}: Props) {
   const progress = useRef(new Animated.Value(0)).current;
   const [buttonWidth, setButtonWidth] = useState(0);
 
@@ -121,9 +127,11 @@ export default function AnimatedQuizButton({ onPress }: Props) {
       </Svg>
 
       <View style={styles.words}>
-        <Text style={styles.title}>Faire un quiz</Text>
+        <Text style={styles.title}>{title}</Text>
 
-        <Text style={styles.subtitle}>Teste tes connaissances</Text>
+        {showSubtitle && (
+          <Text style={styles.subtitle}>Teste tes connaissances</Text>
+        )}
       </View>
 
       <Svg width={20} height={20} viewBox="0 0 24 24">
