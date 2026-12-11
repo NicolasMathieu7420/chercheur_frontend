@@ -108,6 +108,7 @@ export default function App(): JSX.Element {
             <Stack.Screen name="TabNavigator" component={TabNavigator} />
             <Stack.Screen name="Carte" component={CarteScreen} />
             <Stack.Screen name="Calibration" component={CalibrationScreen} />
+             <Stack.Screen name="ResultQuiz" component={ResultQuizScreen}/>
           </Stack.Navigator>
         </ThemeProvider>
       </NavigationContainer>

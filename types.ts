@@ -23,4 +23,5 @@ export type RootStackParamList = {
   Top10Stars: undefined;
   Quiz: undefined;
   BackgroundResults: undefined;
+  ResultQuiz: {resultId: string };
 };

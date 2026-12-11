@@ -4,6 +4,8 @@ import { useNavigation } from "@react-navigation/native";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { UserState } from "../reducers/user";
 import { QuizState } from "../reducers/quiz";
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../types';
 
 import {
   Image,
@@ -63,7 +65,7 @@ export default function QuizScreen() {
 }
 
 function QuizContent({ quizName }: { quizName: string | null }) {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const theme = useTheme();
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [validatedAnswers, setValidatedAnswers] = useState<
@@ -171,6 +173,7 @@ function QuizContent({ quizName }: { quizName: string | null }) {
       if (!data.result) {
         throw new Error(data.error);
       }
+       navigation.navigate("ResultQuiz", { resultId: resultId });  
     } catch (error) {
       console.error("Erreur enregistrement du quiz :", error);
       setSaveError(true);
