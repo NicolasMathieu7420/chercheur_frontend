@@ -73,6 +73,7 @@ function QuizContent() {
   const [quizData, setQuizData] = useState<QuizData | null>(null);
 
   const [message, setMessage] = useState("Chargement des questions...");
+  const [quizAttempt, setQuizAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -113,7 +114,7 @@ function QuizContent() {
     return () => {
       active = false;
     };
-  }, [userID]);
+  }, [userID, quizAttempt]);
 
   const questions = quizData?.questions ?? [];
 
@@ -225,7 +226,23 @@ function QuizContent() {
                 ? currentQuestion.intitulate
                 : message}
           </Text>
-
+          {quizFinished && (
+            <View
+              style={{
+                flexGrow: 1,
+                justifyContent: "center",
+                alignItems: "center",
+                width: "100%",
+              }}
+            >
+              <AnimatedOrbit
+                label="Rejouer"
+                size={240}
+                fontSize={22}
+                onPress={() => setQuizAttempt((previous) => previous + 1)}
+              />
+            </View>
+          )}
           <View style={styles.answers}>
             {answers.map((answer) => (
               <Pressable
@@ -326,6 +343,7 @@ const styles = StyleSheet.create({
   title: {
     color: "#FFFFFF",
     fontSize: 30,
+    lineHeight: 42,
     fontWeight: "800",
     textAlign: "center",
   },

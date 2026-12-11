@@ -179,6 +179,7 @@ export default function AnimatedOrbit({
             styles.button,
             {
               borderRadius: diameter / 2,
+              paddingHorizontal: diameter < 40 ? 0 : 10,
               transform: [{ scale: pressed ? 0.97 : 1 }],
             },
           ]}
@@ -186,7 +187,17 @@ export default function AnimatedOrbit({
           {loading ? (
             <ActivityIndicator color="#FFFFFF" />
           ) : (
-            <Text style={[styles.label, { fontSize }]}>{label}</Text>
+            <Text
+              style={[
+                styles.label,
+                {
+                  fontSize,
+                  transform: [{ translateY: label === "Rejouer" ? 14 : 0 }],
+                },
+              ]}
+            >
+              {label}
+            </Text>
           )}
         </Pressable>
       </Animated.View>
