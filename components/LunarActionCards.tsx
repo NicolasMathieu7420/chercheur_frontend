@@ -114,11 +114,11 @@ export default function LunarActionCards({
       >
         <CardBackground />
 
-        <LandingIcon />
+        <Text style={styles.title}>Sites d'atterrissage sur la Lune</Text>
 
-        <Text style={styles.title}>Sites d'atterrissage{"\n"}sur la Lune</Text>
-
-        <Arrow />
+        <Text style={styles.description}>
+          Découvrez les sites des missions lunaires.
+        </Text>
       </TouchableOpacity>
 
       <TouchableOpacity
@@ -128,11 +128,11 @@ export default function LunarActionCards({
       >
         <CardBackground />
 
-        <MoonIcon />
+        <Text style={styles.title}>Découvrir les phases de la Lune</Text>
 
-        <Text style={styles.title}>Découvrir les phases{"\n"}de la Lune</Text>
-
-        <Arrow />
+        <Text style={styles.description}>
+          Explorez les différentes phases lunaires.
+        </Text>
       </TouchableOpacity>
 
       <View style={styles.quizContainer}>
@@ -151,25 +151,25 @@ const styles = StyleSheet.create({
 
   card: {
     width: "100%",
-    minHeight: 70,
     borderRadius: 14,
-    borderWidth: 1.2,
+    borderWidth: 1,
     borderColor: "#A187D7",
-    backgroundColor: "#60428D",
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    gap: 10,
+    backgroundColor: "#392366",
+    padding: 16,
     overflow: "hidden",
   },
 
   title: {
-    flex: 1,
     color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "800",
-    lineHeight: 21,
+    fontSize: 18,
+    fontFamily: "Manrope_800ExtraBold",
+    marginBottom: 6,
+  },
+
+  description: {
+    color: "#e1daee",
+    fontSize: 10,
+    fontFamily: "Manrope_400Regular",
   },
 
   quizContainer: {
