@@ -1,8 +1,7 @@
-import React, { JSX, useEffect } from "react";
+import React, { useEffect } from "react";
 import {
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
   Image,
   ScrollView,

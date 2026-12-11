@@ -83,14 +83,14 @@ export default function ExplorerScreen(): JSX.Element {
       <StarryBackground />
       <View style={styles.container}>
         <View style={styles.header}>
-          <Text style={styles.tagline}>CHASSEUR D'ÉTOILES</Text>
+          <Text style={styles.tagline}>CHERCHEUR D'ÉTOILES</Text>
 
           <View style={styles.accountAvatar}>
             <AnimatedOrbit
               label={initial}
               size={55}
               fontSize={14}
-              onPress={() => navigation.getParent()?.navigate("Compte")}
+              onPress={() => navigation.getParent()?.navigate("Espace")}
             />
           </View>
         </View>

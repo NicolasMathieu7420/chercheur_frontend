@@ -3,8 +3,10 @@ import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { UserState } from "../reducers/user";
+import { QuizState } from "../reducers/quiz";
 
 import {
+  Image,
   View,
   StyleSheet,
   ScrollView,
@@ -17,6 +19,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, useTheme } from "../ui-kit/src";
 import StarryBackground from "../components/StarryBackground";
 import AnimatedOrbit from "../components/AnimatedOrbit";
+import ImageFrame from "../components/ImageFrame";
+import constellationImages from "../data/constellationImages";
 import { StarryThemeProvider } from "../ui-kit/src/theme/ThemeProvider";
 type QuizAnswer = {
   _id: string;
@@ -38,15 +42,27 @@ type QuizData = {
   resultId: string;
   questions: QuizQuestion[];
 };
+
+const QUIZ_TITLES: Record<string, string> = {
+  moon: "Quiz sur la Lune",
+  planets: "Quiz sur les planètes",
+  constellations: "Quiz sur les constellations",
+};
+
 export default function QuizScreen() {
+  const quizName = useSelector(
+    (state: { quiz: QuizState }) => state.quiz.value.quiz,
+  );
+
+  // La key réinitialise le quiz (réponses, questions) quand on change de thème
   return (
     <StarryThemeProvider>
-      <QuizContent />
+      <QuizContent key={quizName} quizName={quizName} />
     </StarryThemeProvider>
   );
 }
 
-function QuizContent() {
+function QuizContent({ quizName }: { quizName: string | null }) {
   const navigation = useNavigation();
   const theme = useTheme();
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
@@ -61,8 +77,8 @@ function QuizContent() {
   const { width } = useWindowDimensions();
   const circleSize = Math.min(140, (width - 72) / 2);
 
-  const userID = useSelector(
-    (state: { user: UserState }) => state.user.value.userID,
+  const token = useSelector(
+    (state: { user: UserState }) => state.user.value.token,
   );
   const username = useSelector(
     (state: { user: UserState }) => state.user.value.username,
@@ -74,22 +90,16 @@ function QuizContent() {
 
   const [message, setMessage] = useState("Chargement des questions...");
   const [quizAttempt, setQuizAttempt] = useState(0);
+  const [saveError, setSaveError] = useState(false);
 
   useEffect(() => {
     let active = true;
 
-    setQuizData(null);
-    setSelectedAnswer(null);
-    setValidatedAnswers([]);
-
-    if (!userID) {
-      setMessage("Connecte-toi pour commencer le quiz.");
+    if (!token || !quizName) {
       return;
     }
 
-    setMessage("Chargement des questions...");
-
-    fetch(`${process.env.EXPO_PUBLIC_API_URL}/quiz/moon/${userID}`)
+    fetch(`${process.env.EXPO_PUBLIC_API_URL}/quiz/${quizName}/${token}`)
       .then((response) => response.json())
       .then((data) => {
         if (!active) return;
@@ -99,12 +109,13 @@ function QuizContent() {
             resultId: data.resultId,
             questions: data.quiz.questions,
           });
+          //console.log(data.quiz.questions)
         } else {
           setMessage("Impossible de récupérer les questions.");
         }
       })
       .catch((error) => {
-        console.error("Erreur quiz Lune :", error);
+        console.error("Erreur quiz :", error);
 
         if (active) {
           setMessage("Impossible de contacter le serveur.");
@@ -114,13 +125,18 @@ function QuizContent() {
     return () => {
       active = false;
     };
-  }, [userID, quizAttempt]);
+  }, [token, quizName, quizAttempt]);
 
   const questions = quizData?.questions ?? [];
 
   const currentQuestionIndex = validatedAnswers.length;
 
   const currentQuestion = questions[currentQuestionIndex];
+
+  const constellationImage =
+    quizName === "constellations" && currentQuestion?.image
+      ? constellationImages[currentQuestion.image]
+      : undefined;
 
   const quizFinished =
     questions.length > 0 && currentQuestionIndex === questions.length;
@@ -138,6 +154,28 @@ function QuizContent() {
     questions.length > 0 ? (questionNumber / questions.length) * 100 : 0;
 
   const score = validatedAnswers.filter((answer) => answer.isGoodAnswer).length;
+
+  // Enregistre en base les réponses choisies et le score
+  async function saveResult(resultId: string, proposalIds: string[]) {
+    try {
+      const response = await fetch(
+        `${process.env.EXPO_PUBLIC_API_URL}/results/${resultId}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ answers: proposalIds }),
+        },
+      );
+      const data = await response.json();
+
+      if (!data.result) {
+        throw new Error(data.error);
+      }
+    } catch (error) {
+      console.error("Erreur enregistrement du quiz :", error);
+      setSaveError(true);
+    }
+  }
 
   function handleValidateAnswer() {
     if (!selectedAnswer || !currentQuestion) {
@@ -168,6 +206,23 @@ function QuizContent() {
     });
 
     setSelectedAnswer(null);
+
+    // Dernière question : le quiz est terminé, on enregistre le résultat
+    if (quizData && currentQuestionIndex === questions.length - 1) {
+      saveResult(quizData.resultId, [
+        ...validatedAnswers.map((answer) => answer.proposalId),
+        chosenAnswer._id,
+      ]);
+    }
+  }
+
+  function handleReplay() {
+    setSaveError(false);
+    setValidatedAnswers([]);
+    setSelectedAnswer(null);
+    setQuizData(null);
+    setMessage("Chargement des questions...");
+    setQuizAttempt((previous) => previous + 1);
   }
 
   return (
@@ -189,10 +244,10 @@ function QuizContent() {
               />
             </TouchableOpacity>
 
-            <Text style={styles.tagline}>CHASSEUR D'ÉTOILES</Text>
+            <Text style={styles.tagline}>CHERCHEUR D&apos;ÉTOILES</Text>
             <TouchableOpacity
               style={styles.accountAvatar}
-              onPress={() => navigation.getParent()?.navigate("Compte")}
+              onPress={() => navigation.getParent()?.navigate("Espace")}
               accessibilityLabel="Accéder à mon compte"
             >
               <AnimatedOrbit label={initial} size={40} fontSize={14} />
@@ -201,7 +256,9 @@ function QuizContent() {
 
           <Text style={styles.moon}>☾</Text>
 
-          <Text style={styles.title}>Quiz sur la Lune</Text>
+          <Text style={styles.title}>
+            {(quizName && QUIZ_TITLES[quizName]) || "Quiz"}
+          </Text>
 
           <Text style={styles.subtitle}>À toi de jouer, explorateur !</Text>
 
@@ -224,8 +281,27 @@ function QuizContent() {
               ? `Quiz terminé ! Score : ${score} / ${questions.length}`
               : currentQuestion
                 ? currentQuestion.intitulate
-                : message}
+                : token
+                  ? message
+                  : "Connecte-toi pour commencer le quiz."}
           </Text>
+          {constellationImage && (
+            <View style={styles.pictureFrame}>
+              <ImageFrame>
+                <Image
+                  source={constellationImage}
+                  style={styles.picture}
+                  resizeMode="cover"
+                  accessibilityLabel="Constellation à identifier"
+                />
+              </ImageFrame>
+            </View>
+          )}
+          {quizFinished && saveError && (
+            <Text style={styles.instruction}>
+              Ton résultat n&apos;a pas pu être enregistré.
+            </Text>
+          )}
           {quizFinished && (
             <View
               style={{
@@ -239,7 +315,7 @@ function QuizContent() {
                 label="Rejouer"
                 size={240}
                 fontSize={22}
-                onPress={() => setQuizAttempt((previous) => previous + 1)}
+                onPress={handleReplay}
               />
             </View>
           )}
@@ -391,6 +467,16 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     textAlign: "center",
     marginVertical: 12,
+  },
+
+  pictureFrame: {
+    width: "100%",
+    marginBottom: 12,
+  },
+
+  picture: {
+    width: "100%",
+    height: 260,
   },
 
   answers: {

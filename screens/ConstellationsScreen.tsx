@@ -1,18 +1,13 @@
-import React, { useState } from "react";
-import {
-  FlatList,
-  Image,
-  Pressable,
-  StyleSheet,
-  View,
-  TouchableOpacity,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Text, useTheme } from "../ui-kit/src";
-import { FontAwesome6 } from "@expo/vector-icons";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { useNavigation } from "@react-navigation/native";
-import { RootStackParamList } from "../types";
+import React, { useState, useEffect } from 'react';
+import { FlatList, Image, Pressable, StyleSheet, View, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text, useTheme } from '../ui-kit/src';
+import { FontAwesome6 } from '@expo/vector-icons';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
+import { RootStackParamList } from '../types';
+import { useDispatch } from 'react-redux';
+import { setQuiz } from "../reducers/quiz";
 
 import constellations from "../data/Constellations.json";
 import constellationImages from "../data/constellationImages";
@@ -24,12 +19,17 @@ import ImageFrame from "../components/ImageFrame";
 type Constellation = (typeof constellations)[number];
 
 export default function ConstellationsScreen() {
+  const dispatch = useDispatch()
   const theme = useTheme();
 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   // By default, the first constellation of the list is displayed
   const [selected, setSelected] = useState<Constellation>(constellations[0]);
+
+  useEffect(() => {
+    dispatch(setQuiz("constellations"));
+  }, [])
 
   return (
     <SafeAreaView

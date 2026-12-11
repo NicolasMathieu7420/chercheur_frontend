@@ -11,11 +11,15 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../types";
 import { FontAwesome6 } from "@expo/vector-icons";
+import { useDispatch } from 'react-redux'
+import { setQuiz } from '../reducers/quiz'
+
 import Planets from "../components/Planets";
 import StarryBackground from "../components/StarryBackground";
 import AnimatedQuizButton from "../components/AnimatedQuizButton";
 
 export default function PlanetsScreen(): JSX.Element {
+const dispatch = useDispatch()
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
@@ -25,11 +29,12 @@ export default function PlanetsScreen(): JSX.Element {
     fetch(`${process.env.EXPO_PUBLIC_API_URL}/planets`)
       .then((response) => response.json())
       .then((data) => {
-        console.log("Réponse du GET :", data);
+        //console.log("Réponse du GET :", data);
         if (data.result) {
           setListPlanets(data.planets);
         }
       });
+      dispatch(setQuiz("planets"));
   }, []);
 
   const planet = listPlanets.map((data, i) => {

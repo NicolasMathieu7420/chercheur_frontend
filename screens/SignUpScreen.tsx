@@ -145,7 +145,7 @@ function SignUpContent() {
         routes: [
           {
             name: "TabNavigator",
-            params: { screen: "Compte" },
+            params: { screen: "Espace" },
           },
         ],
       });

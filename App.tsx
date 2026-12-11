@@ -20,6 +20,7 @@ import PhaseMoonScreen from "./screens/PhaseMoonScreen";
 import QuizScreen from "./screens/QuizScreen";
 import AtterrisageScreen from './screens/AtterrisageScreen';
 import Top10StarsScreen from './screens/Top10Stars';
+import ResultQuizScreen from './screens/ResultQuizScreen';
 
 import { FontAwesome6 } from "@expo/vector-icons";
 
@@ -28,9 +29,10 @@ import { configureStore } from "@reduxjs/toolkit";
 import user from "./reducers/user";
 import target from "./reducers/target";
 import moon from "./reducers/moon";
+import quiz from "./reducers/quiz";
 
 const store = configureStore({
-  reducer: { user, target, moon },
+  reducer: { user, target, moon, quiz },
 });
 
 // Navigateurs créés une seule fois, en dehors de App : s'ils étaient définis dans App,
@@ -42,7 +44,8 @@ export default function App(): JSX.Element {
   const ExplorerStack = () => {
     return (
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="ExplorerScreen" component={ExplorerScreen} />
+       
+         <Stack.Screen name="ExplorerScreen" component={ExplorerScreen} />
         <Stack.Screen name="Planets" component={PlanetsScreen} />
         <Stack.Screen name="Constellations" component={ConstellationsScreen} />
         <Stack.Screen name="Lune" component={LuneScreen} />
@@ -51,7 +54,9 @@ export default function App(): JSX.Element {
         <Stack.Screen name="Quiz" component={QuizScreen} />
         <Stack.Screen name="Atterrissage" component={AtterrisageScreen}/>
         <Stack.Screen name="Top10Stars" component={Top10StarsScreen}/>
-      </Stack.Navigator>
+         <Stack.Screen name="ResultQuiz" component={ResultQuizScreen}/>
+        
+        </Stack.Navigator>
     );
   };
 
@@ -66,7 +71,7 @@ export default function App(): JSX.Element {
               iconName = "space-awesome";
             } else if (route.name === "Carte") {
               iconName = "wpexplorer";
-            } else if (route.name === "Compte") {
+            } else if (route.name === "Espace") {
               iconName = "user-astronaut";
             }
 
@@ -85,7 +90,7 @@ export default function App(): JSX.Element {
           component={CarteScreen}
           options={{ tabBarLabel: "Carte du ciel" }}
         />
-        <Tab.Screen name="Compte" component={CompteScreen} />
+        <Tab.Screen name="Espace" component={CompteScreen} />
       </Tab.Navigator>
     );
   };
