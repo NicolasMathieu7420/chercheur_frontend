@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { FontAwesome6 } from '@expo/vector-icons';
+import StarryBackground from "../components/StarryBackground";
 
 
 type Info = {
@@ -69,6 +70,7 @@ export default function AtterrisageScreen(): JSX.Element {
 
   return (
     <SafeAreaView style={styles.container}>
+       <StarryBackground />
       <View>
         <TouchableOpacity onPress={() => navigation.goBack()} >
           <FontAwesome6 name='circle-arrow-left' color='#B46EA6' size={28} />

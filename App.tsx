@@ -21,6 +21,8 @@ import QuizScreen from "./screens/QuizScreen";
 import AtterrisageScreen from './screens/AtterrisageScreen';
 import Top10StarsScreen from './screens/Top10Stars';
 import ResultQuizScreen from './screens/ResultQuizScreen';
+import BackgroundResultsScreen from './screens/BackgroundResultsScreen';
+
 
 import { FontAwesome6 } from "@expo/vector-icons";
 
@@ -53,8 +55,8 @@ export default function App(): JSX.Element {
         <Stack.Screen name="Quiz" component={QuizScreen} />
         <Stack.Screen name="Atterrissage" component={AtterrisageScreen}/>
         <Stack.Screen name="Top10Stars" component={Top10StarsScreen}/>
-         <Stack.Screen name="ResultQuiz" component={ResultQuizScreen}/>
-        
+        <Stack.Screen name="ResultQuiz" component={ResultQuizScreen}/>
+        <Stack.Screen name="BackgroundResults" component={BackgroundResultsScreen}/>
         </Stack.Navigator>
     );
   };

@@ -107,7 +107,9 @@ console.log(questions)
                 {questionList}
             </View>
             <View>
-                <TouchableOpacity  style={[styles.card, styles.gradientCard]}>
+                <TouchableOpacity  
+                style={[styles.card, styles.gradientCard]}
+                onPress={() => navigation.navigate("BackgroundResults")}>
               <Text>Historique Résultat</Text>
             </TouchableOpacity>
 
