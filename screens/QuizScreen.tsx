@@ -6,6 +6,7 @@ import { UserState } from "../reducers/user";
 import { QuizState } from "../reducers/quiz";
 
 import {
+  Image,
   View,
   StyleSheet,
   ScrollView,
@@ -18,6 +19,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, useTheme } from "../ui-kit/src";
 import StarryBackground from "../components/StarryBackground";
 import AnimatedOrbit from "../components/AnimatedOrbit";
+import ImageFrame from "../components/ImageFrame";
+import constellationImages from "../data/constellationImages";
 import { StarryThemeProvider } from "../ui-kit/src/theme/ThemeProvider";
 type QuizAnswer = {
   _id: string;
@@ -87,6 +90,7 @@ function QuizContent({ quizName }: { quizName: string | null }) {
 
   const [message, setMessage] = useState("Chargement des questions...");
   const [quizAttempt, setQuizAttempt] = useState(0);
+  const [saveError, setSaveError] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -129,6 +133,11 @@ function QuizContent({ quizName }: { quizName: string | null }) {
 
   const currentQuestion = questions[currentQuestionIndex];
 
+  const constellationImage =
+    quizName === "constellations" && currentQuestion?.image
+      ? constellationImages[currentQuestion.image]
+      : undefined;
+
   const quizFinished =
     questions.length > 0 && currentQuestionIndex === questions.length;
 
@@ -145,6 +154,28 @@ function QuizContent({ quizName }: { quizName: string | null }) {
     questions.length > 0 ? (questionNumber / questions.length) * 100 : 0;
 
   const score = validatedAnswers.filter((answer) => answer.isGoodAnswer).length;
+
+  // Enregistre en base les réponses choisies et le score
+  async function saveResult(resultId: string, proposalIds: string[]) {
+    try {
+      const response = await fetch(
+        `${process.env.EXPO_PUBLIC_API_URL}/results/${resultId}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ answers: proposalIds }),
+        },
+      );
+      const data = await response.json();
+
+      if (!data.result) {
+        throw new Error(data.error);
+      }
+    } catch (error) {
+      console.error("Erreur enregistrement du quiz :", error);
+      setSaveError(true);
+    }
+  }
 
   function handleValidateAnswer() {
     if (!selectedAnswer || !currentQuestion) {
@@ -175,9 +206,18 @@ function QuizContent({ quizName }: { quizName: string | null }) {
     });
 
     setSelectedAnswer(null);
+
+    // Dernière question : le quiz est terminé, on enregistre le résultat
+    if (quizData && currentQuestionIndex === questions.length - 1) {
+      saveResult(quizData.resultId, [
+        ...validatedAnswers.map((answer) => answer.proposalId),
+        chosenAnswer._id,
+      ]);
+    }
   }
 
   function handleReplay() {
+    setSaveError(false);
     setValidatedAnswers([]);
     setSelectedAnswer(null);
     setQuizData(null);
@@ -245,6 +285,23 @@ function QuizContent({ quizName }: { quizName: string | null }) {
                   ? message
                   : "Connecte-toi pour commencer le quiz."}
           </Text>
+          {constellationImage && (
+            <View style={styles.pictureFrame}>
+              <ImageFrame>
+                <Image
+                  source={constellationImage}
+                  style={styles.picture}
+                  resizeMode="cover"
+                  accessibilityLabel="Constellation à identifier"
+                />
+              </ImageFrame>
+            </View>
+          )}
+          {quizFinished && saveError && (
+            <Text style={styles.instruction}>
+              Ton résultat n&apos;a pas pu être enregistré.
+            </Text>
+          )}
           {quizFinished && (
             <View
               style={{
@@ -410,6 +467,16 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     textAlign: "center",
     marginVertical: 12,
+  },
+
+  pictureFrame: {
+    width: "100%",
+    marginBottom: 12,
+  },
+
+  picture: {
+    width: "100%",
+    height: 260,
   },
 
   answers: {

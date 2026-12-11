@@ -83,7 +83,7 @@ export default function ExplorerScreen(): JSX.Element {
       <StarryBackground />
       <View style={styles.container}>
         <View style={styles.header}>
-          <Text style={styles.tagline}>CHASSEUR D'ÉTOILES</Text>
+          <Text style={styles.tagline}>CHERCHEUR D'ÉTOILES</Text>
 
           <View style={styles.accountAvatar}>
             <AnimatedOrbit

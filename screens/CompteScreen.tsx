@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import { View, StyleSheet, ScrollView } from "react-native";
@@ -30,9 +30,10 @@ function CompteContent() {
 
   const navigation = useNavigation<
     BottomTabNavigationProp<{
-      Explorer: undefined;
+      Explorer: { screen: string; initial?: boolean } | undefined;
       Carte: undefined;
       Compte: undefined;
+      Quiz: undefined;
     }>
   >();
   const user = useSelector((state: { user: UserState }) => state.user.value);
@@ -47,11 +48,13 @@ function CompteContent() {
     });
   };
 
-  useEffect (() => {
-    const quiz = ["moon","constellations","planets"]
-    const random = Math.floor(Math.random() * (3 - 1 + 1) + 1);
-    dispatch(setQuiz(quiz[random]))
-  },[])
+  // Tire un nouveau quiz au hasard à chaque appui sur le bouton
+  const handleRandomQuiz = () => {
+    const quiz = ["moon", "constellations", "planets"];
+    const random = Math.floor(Math.random() * quiz.length);
+    dispatch(setQuiz(quiz[random]));
+    navigation.navigate("Explorer", { screen: "Quiz", initial: false });
+  };
 
   return (
     <View style={styles.container}>
@@ -95,8 +98,7 @@ function CompteContent() {
             <AnimatedExploreButton
               onPress={() => navigation.navigate("Explorer")}
             />
-
-            <AnimatedQuizButton onPress={() => navigation.navigate("Quiz")}/>
+            <AnimatedQuizButton onPress={handleRandomQuiz} />
 
             {user.token && (
               <View

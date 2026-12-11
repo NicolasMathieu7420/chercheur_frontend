@@ -30,7 +30,7 @@ export default function StarryBackground() {
   ).current;
 
   useEffect(() => {
-    console.log("Ciel étoilé chargé");
+    //console.log("Ciel étoilé chargé");
     const loops = animations.map((animation, index) =>
       Animated.loop(
         Animated.sequence([
