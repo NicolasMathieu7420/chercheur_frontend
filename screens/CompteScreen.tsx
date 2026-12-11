@@ -89,6 +89,7 @@ function CompteContent() {
             <AnimatedQuizButton
               title="Challenge spatial"
               showSubtitle={false}
+              showBorderGlow={true}
             />
 
             {user.token && (
@@ -124,13 +125,17 @@ function CompteContent() {
                 Se déconnecter
               </Button>
             ) : (
-              <Button
-                fullWidth
-                size="lg"
-                onPress={() => navigation.getParent()?.navigate("SignIn")}
+              <View
+                style={{ width: "70%", alignSelf: "center", marginTop: 24 }}
               >
-                Se connecter
-              </Button>
+                <Button
+                  fullWidth
+                  size="lg"
+                  onPress={() => navigation.getParent()?.navigate("SignIn")}
+                >
+                  Se connecter
+                </Button>
+              </View>
             )}
           </View>
         </ScrollView>

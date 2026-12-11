@@ -205,6 +205,7 @@ function SignUpContent() {
                 onChangeText={setUsername}
                 error={usernameError}
                 size="lg"
+                authColors={true}
               />
 
               <Input
@@ -216,6 +217,7 @@ function SignUpContent() {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 size="lg"
+                authColors={true}
               />
 
               <Input
@@ -226,6 +228,7 @@ function SignUpContent() {
                 error={passwordError}
                 secureTextEntry
                 size="lg"
+                authColors={true}
               />
             </View>
 

@@ -179,6 +179,7 @@ function SignInContent() {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 size="lg"
+                authColors={true}
               />
 
               <Input
@@ -189,6 +190,7 @@ function SignInContent() {
                 error={passwordError}
                 secureTextEntry
                 size="lg"
+                authColors={true}
               />
             </View>
 

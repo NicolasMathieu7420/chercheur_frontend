@@ -18,20 +18,24 @@ import Svg, {
   Path,
   G,
 } from "react-native-svg";
+import AnimatedBorderGlow from "./AnimatedBorderGlow";
 
 type Props = {
   onPress?: () => void;
   title?: string;
   showSubtitle?: boolean;
+  showBorderGlow?: boolean;
 };
 
 export default function AnimatedQuizButton({
   onPress,
   title = "Faire un quiz",
   showSubtitle = true,
+  showBorderGlow = false,
 }: Props) {
   const progress = useRef(new Animated.Value(0)).current;
   const [buttonWidth, setButtonWidth] = useState(0);
+  const [buttonHeight, setButtonHeight] = useState(0);
 
   useEffect(() => {
     const animation = Animated.loop(
@@ -54,13 +58,16 @@ export default function AnimatedQuizButton({
     outputRange: [-150, -150, buttonWidth + 150, buttonWidth + 150],
   });
 
-  return (
+  const button = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Faire un quiz"
       onPress={onPress}
       disabled={!onPress}
-      onLayout={(event) => setButtonWidth(event.nativeEvent.layout.width)}
+      onLayout={(event) => {
+        setButtonWidth(event.nativeEvent.layout.width);
+        setButtonHeight(event.nativeEvent.layout.height);
+      }}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
       <View style={styles.background} pointerEvents="none">
@@ -167,6 +174,17 @@ export default function AnimatedQuizButton({
         </Svg>
       </Animated.View>
     </Pressable>
+  );
+  if (!showBorderGlow) {
+    return button;
+  }
+
+  return (
+    <View style={{ width: "100%" }}>
+      {button}
+
+      <AnimatedBorderGlow width={buttonWidth} height={buttonHeight} />
+    </View>
   );
 }
 
