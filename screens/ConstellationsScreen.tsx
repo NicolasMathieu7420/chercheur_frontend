@@ -9,9 +9,12 @@ import { RootStackParamList } from '../types';
 import { useDispatch } from 'react-redux';
 import { setQuiz } from "../reducers/quiz";
 
-import constellations from '../data/Constellations.json';
-import constellationImages from '../data/constellationImages';
+import constellations from "../data/Constellations.json";
+import constellationImages from "../data/constellationImages";
 import StarryBackground from "../components/StarryBackground";
+import Svg, { Defs, LinearGradient, Stop, Rect } from "react-native-svg";
+import AnimatedQuizButton from "../components/AnimatedQuizButton";
+import ImageFrame from "../components/ImageFrame";
 
 type Constellation = (typeof constellations)[number];
 
@@ -19,7 +22,8 @@ export default function ConstellationsScreen() {
   const dispatch = useDispatch()
   const theme = useTheme();
 
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   // By default, the first constellation of the list is displayed
   const [selected, setSelected] = useState<Constellation>(constellations[0]);
 
@@ -28,17 +32,21 @@ export default function ConstellationsScreen() {
   }, [])
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.bg }]}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: theme.colors.bg }]}
+    >
       <StarryBackground />
-      <TouchableOpacity onPress={() => navigation.goBack()} >
-                        <FontAwesome6 name='circle-arrow-left' color='#B46EA6' size={28} />
-                    </TouchableOpacity>
+      <TouchableOpacity onPress={() => navigation.goBack()}>
+        <FontAwesome6 name="circle-arrow-left" color="#B46EA6" size={28} />
+      </TouchableOpacity>
       {/* Picture of the selected constellation */}
-      <Image
-        source={constellationImages[selected.image]}
-        style={styles.picture}
-        resizeMode="cover"
-      />
+      <ImageFrame>
+        <Image
+          source={constellationImages[selected.image]}
+          style={styles.picture}
+          resizeMode="cover"
+        />
+      </ImageFrame>
 
       {/* Name and description */}
       <View style={styles.infos}>
@@ -62,14 +70,52 @@ export default function ConstellationsScreen() {
             return (
               <Pressable
                 onPress={() => setSelected(item)}
-                style={({ pressed }) => [
+                style={[
                   styles.item,
                   {
-                    backgroundColor:
-                      pressed || isSelected ? theme.colors.pressed : theme.colors.primary,
+                    backgroundColor: isSelected ? "#2B1B4E" : "#60428D",
+                    borderWidth: isSelected ? 2 : 1,
+                    borderColor: isSelected ? "#DDA2E3" : "#A187D7",
+                  },
+                  isSelected && {
+                    shadowColor: "#DDA2E3",
+                    shadowOffset: { width: 0, height: 0 },
+                    shadowOpacity: 0.9,
+                    shadowRadius: 16,
                   },
                 ]}
               >
+                {!isSelected && (
+                  <View
+                    pointerEvents="none"
+                    style={[
+                      StyleSheet.absoluteFill,
+                      { borderRadius: 9, overflow: "hidden" },
+                    ]}
+                  >
+                    <Svg width="100%" height="100%">
+                      <Defs>
+                        <LinearGradient
+                          id="constellationGradient"
+                          x1="0%"
+                          y1="0%"
+                          x2="100%"
+                          y2="100%"
+                        >
+                          <Stop offset="0%" stopColor="#60428D" />
+                          <Stop offset="100%" stopColor="#7552A2" />
+                        </LinearGradient>
+                      </Defs>
+
+                      <Rect
+                        width="100%"
+                        height="100%"
+                        fill="url(#constellationGradient)"
+                      />
+                    </Svg>
+                  </View>
+                )}
+
                 <Text style={styles.itemText}>{item.frenchName}</Text>
               </Pressable>
             );
@@ -77,10 +123,10 @@ export default function ConstellationsScreen() {
         />
       </View>
 
-      {/* Quiz button */}
-      <Pressable style={styles.quizButton} onPress={() => navigation.navigate("Quiz")}>
-        <Text style={styles.quizText}>Quiz</Text>
-      </Pressable>
+      {/* Bouton Quiz animé */}
+      <View style={{ marginHorizontal: 16, marginVertical: 12 }}>
+        <AnimatedQuizButton onPress={() => navigation.navigate("Quiz")} />
+      </View>
     </SafeAreaView>
   );
 }
@@ -91,7 +137,7 @@ const styles = StyleSheet.create({
   },
   picture: {
     height: 260,
-    width: '100%',
+    width: "100%",
   },
   infos: {
     paddingHorizontal: 16,
@@ -109,23 +155,23 @@ const styles = StyleSheet.create({
   item: {
     height: 40,
     borderRadius: 10,
-    justifyContent: 'center',
+    justifyContent: "center",
     paddingHorizontal: 16,
   },
   itemText: {
-    color: '#e1daee',
+    color: "#e1daee",
   },
   quizButton: {
-    alignSelf: 'center',
-    width: '50%',
+    alignSelf: "center",
+    width: "50%",
     height: 40,
     marginVertical: 12,
     borderRadius: 4,
-    backgroundColor: '#0E5A4F',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#0E5A4F",
+    alignItems: "center",
+    justifyContent: "center",
   },
   quizText: {
-    color: '#ffffff',
+    color: "#ffffff",
   },
 });

@@ -126,9 +126,17 @@ function CompteContent() {
               </View>
             )}
 
-            {user.token && (
+            {user.token ? (
               <Button fullWidth size="lg" onPress={handleLogout}>
                 Se déconnecter
+              </Button>
+            ) : (
+              <Button
+                fullWidth
+                size="lg"
+                onPress={() => navigation.getParent()?.navigate("SignIn")}
+              >
+                Se connecter
               </Button>
             )}
           </View>

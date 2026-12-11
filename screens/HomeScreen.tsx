@@ -8,7 +8,7 @@ import { RootStackParamList } from "../types";
 import StarryBackground from "../components/StarryBackground";
 import AnimatedExploreButton from "../components/AnimatedExploreButton";
 import AnimatedWelcomeTitle from "../components/AnimatedWelcomeTitle";
-
+import ImageFrame from "../components/ImageFrame";
 import { StarryThemeProvider } from "../ui-kit/src/theme/ThemeProvider";
 export default function HomeScreen() {
   return (
@@ -40,7 +40,9 @@ function HomeContent() {
     (async () => {
       try {
         // 1. Get the API key from our backend
-        const keyResponse = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/keys/nasaAPOD`);
+        const keyResponse = await fetch(
+          `${process.env.EXPO_PUBLIC_API_URL}/keys/nasaAPOD`,
+        );
         const keyData = await keyResponse.json();
         const nasaAPOD: string = keyData.key ?? "";
 
@@ -79,11 +81,13 @@ function HomeContent() {
 
             {pictureUrl ? (
               <View style={styles.pictureContainer}>
-                <Image
-                  source={{ uri: pictureUrl }}
-                  style={[styles.picture, { borderRadius: theme.radius.md }]}
-                  resizeMode="cover"
-                />
+                <ImageFrame>
+                  <Image
+                    source={{ uri: pictureUrl }}
+                    style={styles.picture}
+                    resizeMode="cover"
+                  />
+                </ImageFrame>
                 <Text style={styles.pictureTitle}>{pictureTitle}</Text>
               </View>
             ) : (
