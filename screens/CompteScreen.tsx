@@ -29,7 +29,7 @@ function CompteContent() {
     BottomTabNavigationProp<{
       Explorer: undefined;
       Carte: undefined;
-      Compte: undefined;
+      Espace: undefined;
     }>
   >();
   const user = useSelector((state: { user: UserState }) => state.user.value);

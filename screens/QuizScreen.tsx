@@ -192,7 +192,7 @@ function QuizContent() {
             <Text style={styles.tagline}>CHASSEUR D'ÉTOILES</Text>
             <TouchableOpacity
               style={styles.accountAvatar}
-              onPress={() => navigation.getParent()?.navigate("Compte")}
+              onPress={() => navigation.getParent()?.navigate("Espace")}
               accessibilityLabel="Accéder à mon compte"
             >
               <AnimatedOrbit label={initial} size={40} fontSize={14} />

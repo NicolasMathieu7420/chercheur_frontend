@@ -3,7 +3,7 @@ import type { NavigatorScreenParams } from "@react-navigation/native";
 export type TabParamList = {
   Explorer: undefined;
   Carte: undefined;
-  Compte: undefined;
+  Espace: undefined;
 };
 
 export type RootStackParamList = {

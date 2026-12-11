@@ -43,8 +43,8 @@ export default function App(): JSX.Element {
   const ExplorerStack = () => {
     return (
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-         
-        <Stack.Screen name="ExplorerScreen" component={ExplorerScreen} />
+        <Stack.Screen name="ResultQuiz" component={ResultQuizScreen}/>
+         <Stack.Screen name="ExplorerScreen" component={ExplorerScreen} />
         <Stack.Screen name="Planets" component={PlanetsScreen} />
         <Stack.Screen name="Constellations" component={ConstellationsScreen} />
         <Stack.Screen name="Lune" component={LuneScreen} />
@@ -53,9 +53,8 @@ export default function App(): JSX.Element {
         <Stack.Screen name="Quiz" component={QuizScreen} />
         <Stack.Screen name="Atterrissage" component={AtterrisageScreen}/>
         <Stack.Screen name="Top10Stars" component={Top10StarsScreen}/>
-        <Stack.Screen name="ResultQuiz" component={ResultQuizScreen}/>
-       
-      </Stack.Navigator>
+        
+        </Stack.Navigator>
     );
   };
 
@@ -70,7 +69,7 @@ export default function App(): JSX.Element {
               iconName = "space-awesome";
             } else if (route.name === "Carte") {
               iconName = "wpexplorer";
-            } else if (route.name === "Compte") {
+            } else if (route.name === "Espace") {
               iconName = "user-astronaut";
             }
 
@@ -89,7 +88,7 @@ export default function App(): JSX.Element {
           component={CarteScreen}
           options={{ tabBarLabel: "Carte du ciel" }}
         />
-        <Tab.Screen name="Compte" component={CompteScreen} />
+        <Tab.Screen name="Espace" component={CompteScreen} />
       </Tab.Navigator>
     );
   };
