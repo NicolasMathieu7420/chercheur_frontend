@@ -1,7 +1,14 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { View, StyleSheet, ScrollView, Image, Animated } from "react-native";
+import {
+  ActivityIndicator,
+  View,
+  StyleSheet,
+  ScrollView,
+  Image,
+  Animated,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, Button, useTheme } from "../ui-kit/src";
 import { RootStackParamList } from "../types";
@@ -22,6 +29,8 @@ function HomeContent() {
   const theme = useTheme();
   const [pictureUrl, setPictureUrl] = useState<string | null>(null);
   const [pictureTitle, setPictureTitle] = useState<string | null>(null);
+  // Vrai jusqu'à l'affichage complet de l'image (ou un échec)
+  const [pictureLoading, setPictureLoading] = useState(true);
   const entrance = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -48,6 +57,7 @@ function HomeContent() {
 
         if (!keyData.result || nasaAPOD === "") {
           console.error("NASA API key not available");
+          setPictureLoading(false);
           return;
         }
 
@@ -59,9 +69,12 @@ function HomeContent() {
         if (Array.isArray(data) && data[0]?.hdurl) {
           setPictureUrl(data[0].hdurl);
           setPictureTitle(data[0].title);
+        } else {
+          setPictureLoading(false);
         }
       } catch (error) {
         console.error("get NASA picture failed", error);
+        setPictureLoading(false);
       }
     })();
   }, []);
@@ -86,12 +99,16 @@ function HomeContent() {
                     source={{ uri: pictureUrl }}
                     style={styles.picture}
                     resizeMode="cover"
+                    onLoadEnd={() => setPictureLoading(false)}
                   />
+                  {pictureLoading && <PictureLoader />}
                 </ImageFrame>
                 <Text style={styles.pictureTitle}>{pictureTitle}</Text>
               </View>
             ) : (
-              <View style={styles.picture} />
+              <View style={styles.picture}>
+                {pictureLoading && <PictureLoader />}
+              </View>
             )}
 
             <AnimatedExploreButton
@@ -145,6 +162,18 @@ function HomeContent() {
   );
 }
 
+function PictureLoader() {
+  return (
+    <View style={styles.loader}>
+      <ActivityIndicator
+        size="large"
+        color="#C4B5FD"
+        accessibilityLabel="Chargement de l'image"
+      />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -194,6 +223,16 @@ const styles = StyleSheet.create({
   picture: {
     width: "100%",
     height: 270,
+  },
+
+  loader: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   buttons: {

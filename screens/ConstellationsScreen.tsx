@@ -29,7 +29,7 @@ export default function ConstellationsScreen() {
 
   useEffect(() => {
     dispatch(setQuiz("constellations"));
-  }, [])
+  }, [dispatch])
 
   return (
     <SafeAreaView
