@@ -34,6 +34,7 @@ function CompteContent() {
       Carte: undefined;
       Compte: undefined;
       Quiz: undefined;
+      Espace: undefined;
     }>
   >();
   const user = useSelector((state: { user: UserState }) => state.user.value);

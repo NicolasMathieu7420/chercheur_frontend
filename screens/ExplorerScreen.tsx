@@ -90,7 +90,7 @@ export default function ExplorerScreen(): JSX.Element {
               label={initial}
               size={55}
               fontSize={14}
-              onPress={() => navigation.getParent()?.navigate("Compte")}
+              onPress={() => navigation.getParent()?.navigate("Espace")}
             />
           </View>
         </View>
