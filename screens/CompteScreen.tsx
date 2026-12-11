@@ -8,11 +8,14 @@ import { Text, Button, useTheme } from "../ui-kit/src";
 import { useSelector, useDispatch } from "react-redux";
 import type { UserState } from "../reducers/user";
 import { resetUser } from "../reducers/user";
+import { StarryThemeProvider } from "../ui-kit/src/theme/ThemeProvider";
+import { setQuiz } from "../reducers/quiz";
+
 import StarryBackground from "../components/StarryBackground";
 import AnimatedOrbit from "../components/AnimatedOrbit";
 import AnimatedQuizButton from "../components/AnimatedQuizButton";
 import AnimatedExploreButton from "../components/AnimatedExploreButton";
-import { StarryThemeProvider } from "../ui-kit/src/theme/ThemeProvider";
+
 export default function CompteScreen() {
   return (
     <StarryThemeProvider>
@@ -27,8 +30,10 @@ function CompteContent() {
 
   const navigation = useNavigation<
     BottomTabNavigationProp<{
-      Explorer: undefined;
+      Explorer: { screen: string; initial?: boolean } | undefined;
       Carte: undefined;
+      Compte: undefined;
+      Quiz: undefined;
       Espace: undefined;
     }>
   >();
@@ -43,6 +48,15 @@ function CompteContent() {
       routes: [{ name: "Home" }],
     });
   };
+
+  // Tire un nouveau quiz au hasard à chaque appui sur le bouton
+  const handleRandomQuiz = () => {
+    const quiz = ["moon", "constellations", "planets"];
+    const random = Math.floor(Math.random() * quiz.length);
+    dispatch(setQuiz(quiz[random]));
+    navigation.navigate("Explorer", { screen: "Quiz", initial: false });
+  };
+
   return (
     <View style={styles.container}>
       <StarryBackground />
@@ -85,8 +99,7 @@ function CompteContent() {
             <AnimatedExploreButton
               onPress={() => navigation.navigate("Explorer")}
             />
-
-            <AnimatedQuizButton />
+            <AnimatedQuizButton onPress={handleRandomQuiz} />
 
             {user.token && (
               <View
@@ -116,9 +129,17 @@ function CompteContent() {
               </View>
             )}
 
-            {user.token && (
+            {user.token ? (
               <Button fullWidth size="lg" onPress={handleLogout}>
                 Se déconnecter
+              </Button>
+            ) : (
+              <Button
+                fullWidth
+                size="lg"
+                onPress={() => navigation.getParent()?.navigate("SignIn")}
+              >
+                Se connecter
               </Button>
             )}
           </View>

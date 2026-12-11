@@ -31,9 +31,10 @@ import { configureStore } from "@reduxjs/toolkit";
 import user from "./reducers/user";
 import target from "./reducers/target";
 import moon from "./reducers/moon";
+import quiz from "./reducers/quiz";
 
 const store = configureStore({
-  reducer: { user, target, moon },
+  reducer: { user, target, moon, quiz },
 });
 
 // Navigateurs créés une seule fois, en dehors de App : s'ils étaient définis dans App,
