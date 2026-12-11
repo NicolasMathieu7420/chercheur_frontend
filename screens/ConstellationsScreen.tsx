@@ -40,23 +40,36 @@ export default function ConstellationsScreen() {
         <FontAwesome6 name="circle-arrow-left" color="#B46EA6" size={28} />
       </TouchableOpacity>
       {/* Picture of the selected constellation */}
-      <ImageFrame>
-        <Image
-          source={constellationImages[selected.image]}
-          style={styles.picture}
-          resizeMode="cover"
-        />
-      </ImageFrame>
+      <View style={{ marginTop: 12 }}>
+        <ImageFrame>
+          <Image
+            source={constellationImages[selected.image]}
+            style={styles.picture}
+            resizeMode="cover"
+          />
+        </ImageFrame>
+      </View>
 
       {/* Name and description */}
       <View style={styles.infos}>
-        <Text variant="h3" style={styles.itemText}>
+        <Text
+          variant="h3"
+          style={[styles.itemText, { fontSize: 20, lineHeight: 26 }]}
+        >
           {selected.frenchName} ({selected.latinName})
         </Text>
-        <Text variant="bodySm" color="textMuted" style={styles.itemText}>
+
+        <Text
+          variant="bodySm"
+          color="textMuted"
+          style={[styles.itemText, { fontSize: 14, lineHeight: 20 }]}
+        >
           {selected.numberOfStars} étoiles
         </Text>
-        <Text style={styles.itemText}>{selected.Description}</Text>
+
+        <Text style={[styles.itemText, { fontSize: 14, lineHeight: 20 }]}>
+          {selected.Description}
+        </Text>
       </View>
 
       {/* Scrollable list of constellations */}
@@ -124,7 +137,15 @@ export default function ConstellationsScreen() {
       </View>
 
       {/* Bouton Quiz animé */}
-      <View style={{ marginHorizontal: 16, marginVertical: 12 }}>
+      <View
+        style={{
+          alignSelf: "stretch",
+          marginHorizontal: 16,
+          marginVertical: 12,
+          marginBottom: 0,
+          transform: [{ translateY: 12 }],
+        }}
+      >
         <AnimatedQuizButton onPress={() => navigation.navigate("Quiz")} />
       </View>
     </SafeAreaView>
@@ -136,7 +157,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   picture: {
-    height: 260,
+    height: 210,
     width: "100%",
   },
   infos: {

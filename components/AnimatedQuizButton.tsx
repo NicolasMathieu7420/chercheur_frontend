@@ -18,14 +18,24 @@ import Svg, {
   Path,
   G,
 } from "react-native-svg";
+import AnimatedBorderGlow from "./AnimatedBorderGlow";
 
 type Props = {
   onPress?: () => void;
+  title?: string;
+  showSubtitle?: boolean;
+  showBorderGlow?: boolean;
 };
 
-export default function AnimatedQuizButton({ onPress }: Props) {
+export default function AnimatedQuizButton({
+  onPress,
+  title = "Faire un quiz",
+  showSubtitle = true,
+  showBorderGlow = false,
+}: Props) {
   const progress = useRef(new Animated.Value(0)).current;
   const [buttonWidth, setButtonWidth] = useState(0);
+  const [buttonHeight, setButtonHeight] = useState(0);
 
   useEffect(() => {
     const animation = Animated.loop(
@@ -48,13 +58,16 @@ export default function AnimatedQuizButton({ onPress }: Props) {
     outputRange: [-150, -150, buttonWidth + 150, buttonWidth + 150],
   });
 
-  return (
+  const button = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Faire un quiz"
       onPress={onPress}
       disabled={!onPress}
-      onLayout={(event) => setButtonWidth(event.nativeEvent.layout.width)}
+      onLayout={(event) => {
+        setButtonWidth(event.nativeEvent.layout.width);
+        setButtonHeight(event.nativeEvent.layout.height);
+      }}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
       <View style={styles.background} pointerEvents="none">
@@ -121,9 +134,11 @@ export default function AnimatedQuizButton({ onPress }: Props) {
       </Svg>
 
       <View style={styles.words}>
-        <Text style={styles.title}>Faire un quiz</Text>
+        <Text style={styles.title}>{title}</Text>
 
-        <Text style={styles.subtitle}>Teste tes connaissances</Text>
+        {showSubtitle && (
+          <Text style={styles.subtitle}>Teste tes connaissances</Text>
+        )}
       </View>
 
       <Svg width={20} height={20} viewBox="0 0 24 24">
@@ -159,6 +174,17 @@ export default function AnimatedQuizButton({ onPress }: Props) {
         </Svg>
       </Animated.View>
     </Pressable>
+  );
+  if (!showBorderGlow) {
+    return button;
+  }
+
+  return (
+    <View style={{ width: "100%" }}>
+      {button}
+
+      <AnimatedBorderGlow width={buttonWidth} height={buttonHeight} />
+    </View>
   );
 }
 
