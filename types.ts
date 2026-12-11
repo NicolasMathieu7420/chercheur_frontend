@@ -22,4 +22,5 @@ export type RootStackParamList = {
   Atterrissage: undefined;
   Top10Stars: undefined;
   Quiz: undefined;
+  BackgroundResults: undefined;
 };

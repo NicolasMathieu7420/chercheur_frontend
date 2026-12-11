@@ -75,6 +75,7 @@ export default function AtterrisageScreen(): JSX.Element {
 
   return (
     <SafeAreaView style={styles.container}>
+       <StarryBackground />
       <View>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <FontAwesome6 name="circle-arrow-left" color="#B46EA6" size={28} />
