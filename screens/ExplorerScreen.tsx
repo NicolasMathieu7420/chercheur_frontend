@@ -99,6 +99,7 @@ export default function ExplorerScreen(): JSX.Element {
         <View style={styles.menuCard}>
           <TouchableOpacity
             style={[styles.card, styles.gradientCard]}
+            activeOpacity={1}
             onPress={() => navigation.navigate("Lune")}
           >
             <CardGradient />
@@ -112,6 +113,7 @@ export default function ExplorerScreen(): JSX.Element {
 
           <TouchableOpacity
             style={[styles.card, styles.gradientCard]}
+            activeOpacity={1}
             onPress={() => navigation.navigate("Planets")}
           >
             <CardGradient />
@@ -126,6 +128,7 @@ export default function ExplorerScreen(): JSX.Element {
 
           <TouchableOpacity
             style={[styles.card, styles.gradientCard]}
+            activeOpacity={1}
             onPress={() => navigation.navigate("Constellations")}
           >
             <CardGradient />

@@ -177,6 +177,7 @@ function SignInContent() {
                 onChangeText={setEmail}
                 error={emailError}
                 keyboardType="email-address"
+                textContentType="username"
                 autoCapitalize="none"
                 size="lg"
                 authColors={true}
@@ -189,6 +190,7 @@ function SignInContent() {
                 onChangeText={setPassword}
                 error={passwordError}
                 secureTextEntry
+                textContentType="password"
                 size="lg"
                 authColors={true}
               />

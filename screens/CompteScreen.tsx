@@ -99,15 +99,12 @@ function CompteContent() {
             <AnimatedExploreButton
               onPress={() => navigation.navigate("Explorer")}
             />
-
             <AnimatedQuizButton
               title="Challenge spatial"
               showSubtitle={false}
               showBorderGlow={true}
               onPress={handleRandomQuiz}
             />
-
-           
 
             {user.token && (
               <View
