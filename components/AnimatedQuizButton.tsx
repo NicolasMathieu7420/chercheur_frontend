@@ -123,9 +123,7 @@ export default function AnimatedQuizButton({ onPress }: Props) {
       <View style={styles.words}>
         <Text style={styles.title}>Faire un quiz</Text>
 
-        <Text style={styles.subtitle}>
-          Teste tes connaissances sur l'univers
-        </Text>
+        <Text style={styles.subtitle}>Teste tes connaissances</Text>
       </View>
 
       <Svg width={20} height={20} viewBox="0 0 24 24">
