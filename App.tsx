@@ -46,7 +46,7 @@ export default function App(): JSX.Element {
   const ExplorerStack = () => {
     return (
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-       
+        
          <Stack.Screen name="ExplorerScreen" component={ExplorerScreen} />
         <Stack.Screen name="Planets" component={PlanetsScreen} />
         <Stack.Screen name="Constellations" component={ConstellationsScreen} />
@@ -57,7 +57,7 @@ export default function App(): JSX.Element {
         <Stack.Screen name="Atterrissage" component={AtterrisageScreen}/>
         <Stack.Screen name="Top10Stars" component={Top10StarsScreen}/>
         <Stack.Screen name="ResultQuiz" component={ResultQuizScreen}/>
-        <Stack.Screen name="BackgroundResults" component={BackgroundResultsScreen}/>
+       <Stack.Screen name="BackgroundResults" component={BackgroundResultsScreen}/>
         </Stack.Navigator>
     );
   };

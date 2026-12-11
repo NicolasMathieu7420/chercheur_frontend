@@ -1,14 +1,3 @@
-<<<<<<< HEAD
-import React, { JSX, useEffect, useState } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { View, StyleSheet, Text, TouchableOpacity, Image, ScrollView, useWindowDimensions } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../types';
-import { FontAwesome6 } from '@expo/vector-icons';
-import StarryBackground from "../components/StarryBackground";
-
-=======
 import React, { JSX, useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -24,7 +13,6 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../types";
 import { FontAwesome6 } from "@expo/vector-icons";
->>>>>>> origin/main
 
 type Info = {
   mission: string;
