@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
-import { View, StyleSheet, ScrollView } from "react-native";
+import { View, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { Text, Button, useTheme } from "../ui-kit/src";
@@ -101,6 +101,8 @@ function CompteContent() {
             />
             <AnimatedQuizButton onPress={handleRandomQuiz} />
 
+           
+
             {user.token && (
               <View
                 style={[
@@ -122,7 +124,7 @@ function CompteContent() {
                   <FontAwesome6 name="trophy" size={22} color="#C4B5FD" />
                   <Text variant="h3">Mes résultats</Text>
                 </View>
-
+              <TouchableOpacity onPress={() => navigation.navigate("Explorer", { screen: "BackgroundResults", initial: false })} ><Text>Mes resultats</Text></TouchableOpacity>
                 <Text variant="body">
                   Aucun quiz enregistré pour l'instant.
                 </Text>

@@ -3,12 +3,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { View, StyleSheet, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { FontAwesome6 } from '@expo/vector-icons';
 import StarryBackground from "../components/StarryBackground";
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import AnimatedOrbit from "../components/AnimatedOrbit";
 import { useSelector } from 'react-redux';
 import { UserState } from '../reducers/user';
+
 
 
 type Answer = {
@@ -34,7 +35,9 @@ const CATEGORY_NAME: { [id: string]: string } = {
 
 export default function ResultQuizScreen(): JSX.Element {
 
-const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+ const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+ const route = useRoute<RouteProp<RootStackParamList, 'ResultQuiz'>>();
+ const { resultId } = route.params
 
 const user = useSelector((state: { user: UserState }) => state.user.value.username);
 const [score, setScore] = useState<number | null>(null);
@@ -43,7 +46,7 @@ const [questions, setQuestions] = useState<Question[]> ([]);
 const [category, setCategory] = useState<string> ('');
 
 useEffect(() => {
-  fetch(`${process.env.EXPO_PUBLIC_API_URL}/results/detail/6b1ab1161456af3777a1786b`)
+  fetch(`${process.env.EXPO_PUBLIC_API_URL}/results/detail/${resultId}`)
     .then((response) => response.json())
     .then((data) => {
         console.log(data)
@@ -86,6 +89,7 @@ console.log(questions)
                 onPress={() => navigation.goBack()} >
                 <FontAwesome6 name='circle-arrow-left' color='#B46EA6' size={28} />
             </TouchableOpacity>
+            
             <View >
                 <Text style={styles.title}>Résultat du quiz</Text>
                 <View style={styles.line} />

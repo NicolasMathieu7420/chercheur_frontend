@@ -10,6 +10,7 @@ import { useSelector } from 'react-redux';
 import { UserState } from '../reducers/user';
 
 
+
 type Resultat = {
   _id: string;
   category: string;
