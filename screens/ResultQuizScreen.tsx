@@ -24,9 +24,9 @@ useEffect(() => {
     .then((response) => response.json())
     .then((data) => {
       if (data.result) {
-        setScore(data.___);
+        /*setScore(data.___);
         setTotal(data.___);
-        setProposal(data.)
+        setProposal(data.)*/
       }
     });
 }, []);

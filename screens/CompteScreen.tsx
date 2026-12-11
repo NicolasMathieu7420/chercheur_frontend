@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import { View, StyleSheet, ScrollView } from "react-native";
@@ -8,11 +8,14 @@ import { Text, Button, useTheme } from "../ui-kit/src";
 import { useSelector, useDispatch } from "react-redux";
 import type { UserState } from "../reducers/user";
 import { resetUser } from "../reducers/user";
+import { StarryThemeProvider } from "../ui-kit/src/theme/ThemeProvider";
+import { setQuiz } from "../reducers/quiz";
+
 import StarryBackground from "../components/StarryBackground";
 import AnimatedOrbit from "../components/AnimatedOrbit";
 import AnimatedQuizButton from "../components/AnimatedQuizButton";
 import AnimatedExploreButton from "../components/AnimatedExploreButton";
-import { StarryThemeProvider } from "../ui-kit/src/theme/ThemeProvider";
+
 export default function CompteScreen() {
   return (
     <StarryThemeProvider>
@@ -43,6 +46,13 @@ function CompteContent() {
       routes: [{ name: "Home" }],
     });
   };
+
+  useEffect (() => {
+    const quiz = ["moon","constellations","planets"]
+    const random = Math.floor(Math.random() * (3 - 1 + 1) + 1);
+    dispatch(setQuiz(quiz[random]))
+  },[])
+
   return (
     <View style={styles.container}>
       <StarryBackground />
@@ -86,7 +96,7 @@ function CompteContent() {
               onPress={() => navigation.navigate("Explorer")}
             />
 
-            <AnimatedQuizButton />
+            <AnimatedQuizButton onPress={() => navigation.navigate("Quiz")}/>
 
             {user.token && (
               <View

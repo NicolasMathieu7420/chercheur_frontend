@@ -16,6 +16,7 @@ import * as Location from "expo-location";
 import { SvgXml } from "react-native-svg";
 
 import { setTarget } from "../reducers/target";
+import { setQuiz } from "../reducers/quiz";
 import type { MoonState } from "../reducers/moon";
 import StarryBackground from "../components/StarryBackground";
 import LunarActionCards from "../components/LunarActionCards";
@@ -81,6 +82,7 @@ export default function LuneScreen(): JSX.Element {
 
     // Changement de cible si ouverture de la carte
     dispatch(setTarget("Lune"));
+    dispatch(setQuiz("moon"));
 
     // Nettoyage : appelé automatiquement quand on quitte l'écran
     return () => {

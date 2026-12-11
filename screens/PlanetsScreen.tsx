@@ -7,10 +7,11 @@ import { RootStackParamList } from '../types';
 import { FontAwesome6 } from '@expo/vector-icons';
 import Planets from '../components/Planets';
 import StarryBackground from "../components/StarryBackground";
-
+import { useDispatch } from 'react-redux';
+import { setQuiz } from "../reducers/quiz";
 
 export default function PlanetsScreen() : JSX.Element {
-
+    const dispatch = useDispatch()
     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
 
     const [listPlanets, setListPlanets] = useState<any[]>([]);
@@ -19,11 +20,12 @@ export default function PlanetsScreen() : JSX.Element {
         fetch(`${process.env.EXPO_PUBLIC_API_URL}/planets`)
             .then((response) => response.json())
             .then((data) => {
-                console.log('Réponse du GET :', data);
+                //console.log('Réponse du GET :', data);
                 if (data.result) {
                     setListPlanets(data.planets);
                 }
             });
+        dispatch(setQuiz("planets"));
     }, []);
 
     const planet = listPlanets.map((data, i) => {
@@ -51,7 +53,7 @@ export default function PlanetsScreen() : JSX.Element {
             <ScrollView contentContainerStyle={styles.grid}>
                 {planet}
             </ScrollView>
-            <TouchableOpacity  style={styles.buttonPhase}>
+            <TouchableOpacity  style={styles.buttonPhase} onPress={() => navigation.navigate("Quiz")}>
                                   <Text style={styles.buttonText}>Quiz</Text>
             </TouchableOpacity>    
         </SafeAreaView>

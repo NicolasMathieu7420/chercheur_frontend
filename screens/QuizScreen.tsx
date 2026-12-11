@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { UserState } from "../reducers/user";
+import { QuizState } from "../reducers/quiz";
 
 import {
   View,
@@ -38,15 +39,27 @@ type QuizData = {
   resultId: string;
   questions: QuizQuestion[];
 };
+
+const QUIZ_TITLES: Record<string, string> = {
+  moon: "Quiz sur la Lune",
+  planets: "Quiz sur les planètes",
+  constellations: "Quiz sur les constellations",
+};
+
 export default function QuizScreen() {
+  const quizName = useSelector(
+    (state: { quiz: QuizState }) => state.quiz.value.quiz,
+  );
+
+  // La key réinitialise le quiz (réponses, questions) quand on change de thème
   return (
     <StarryThemeProvider>
-      <QuizContent />
+      <QuizContent key={quizName} quizName={quizName} />
     </StarryThemeProvider>
   );
 }
 
-function QuizContent() {
+function QuizContent({ quizName }: { quizName: string | null }) {
   const navigation = useNavigation();
   const theme = useTheme();
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
@@ -61,8 +74,8 @@ function QuizContent() {
   const { width } = useWindowDimensions();
   const circleSize = Math.min(140, (width - 72) / 2);
 
-  const userID = useSelector(
-    (state: { user: UserState }) => state.user.value.userID,
+  const token = useSelector(
+    (state: { user: UserState }) => state.user.value.token,
   );
   const username = useSelector(
     (state: { user: UserState }) => state.user.value.username,
@@ -78,18 +91,11 @@ function QuizContent() {
   useEffect(() => {
     let active = true;
 
-    setQuizData(null);
-    setSelectedAnswer(null);
-    setValidatedAnswers([]);
-
-    if (!userID) {
-      setMessage("Connecte-toi pour commencer le quiz.");
+    if (!token || !quizName) {
       return;
     }
 
-    setMessage("Chargement des questions...");
-
-    fetch(`${process.env.EXPO_PUBLIC_API_URL}/quiz/moon/${userID}`)
+    fetch(`${process.env.EXPO_PUBLIC_API_URL}/quiz/${quizName}/${token}`)
       .then((response) => response.json())
       .then((data) => {
         if (!active) return;
@@ -99,12 +105,13 @@ function QuizContent() {
             resultId: data.resultId,
             questions: data.quiz.questions,
           });
+          //console.log(data.quiz.questions)
         } else {
           setMessage("Impossible de récupérer les questions.");
         }
       })
       .catch((error) => {
-        console.error("Erreur quiz Lune :", error);
+        console.error("Erreur quiz :", error);
 
         if (active) {
           setMessage("Impossible de contacter le serveur.");
@@ -114,7 +121,7 @@ function QuizContent() {
     return () => {
       active = false;
     };
-  }, [userID, quizAttempt]);
+  }, [token, quizName, quizAttempt]);
 
   const questions = quizData?.questions ?? [];
 
@@ -170,6 +177,14 @@ function QuizContent() {
     setSelectedAnswer(null);
   }
 
+  function handleReplay() {
+    setValidatedAnswers([]);
+    setSelectedAnswer(null);
+    setQuizData(null);
+    setMessage("Chargement des questions...");
+    setQuizAttempt((previous) => previous + 1);
+  }
+
   return (
     <View style={styles.container}>
       <StarryBackground />
@@ -189,7 +204,7 @@ function QuizContent() {
               />
             </TouchableOpacity>
 
-            <Text style={styles.tagline}>CHASSEUR D'ÉTOILES</Text>
+            <Text style={styles.tagline}>CHASSEUR D&apos;ÉTOILES</Text>
             <TouchableOpacity
               style={styles.accountAvatar}
               onPress={() => navigation.getParent()?.navigate("Compte")}
@@ -201,7 +216,9 @@ function QuizContent() {
 
           <Text style={styles.moon}>☾</Text>
 
-          <Text style={styles.title}>Quiz sur la Lune</Text>
+          <Text style={styles.title}>
+            {(quizName && QUIZ_TITLES[quizName]) || "Quiz"}
+          </Text>
 
           <Text style={styles.subtitle}>À toi de jouer, explorateur !</Text>
 
@@ -224,7 +241,9 @@ function QuizContent() {
               ? `Quiz terminé ! Score : ${score} / ${questions.length}`
               : currentQuestion
                 ? currentQuestion.intitulate
-                : message}
+                : token
+                  ? message
+                  : "Connecte-toi pour commencer le quiz."}
           </Text>
           {quizFinished && (
             <View
@@ -239,7 +258,7 @@ function QuizContent() {
                 label="Rejouer"
                 size={240}
                 fontSize={22}
-                onPress={() => setQuizAttempt((previous) => previous + 1)}
+                onPress={handleReplay}
               />
             </View>
           )}
