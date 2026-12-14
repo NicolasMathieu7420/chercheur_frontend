@@ -75,7 +75,8 @@ export default function CalibrationScreen(): JSX.Element {
       {step === 'compass' && (
         <CompassCalibration
           onDone={async (mag) => {
-            await saveCalibration({ mag });
+            // La boussole a changé : l'ancien recalage d'azimut n'est plus valable
+            await saveCalibration({ mag, headingOffset: 0 });
             setStep('alignIntro');
           }}
           onSkip={() => setStep('alignIntro')}

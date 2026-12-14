@@ -1,8 +1,12 @@
 // calibration.ts — calibration des capteurs du viseur céleste
 //
-// 1. Magnétomètre (« fer dur » / « fer doux ») : l'utilisateur fait tourner son téléphone
-//    dans tous les sens (mouvement en 8). Les mesures devraient décrire une sphère centrée
-//    sur 0 ; on ajuste une sphère pour trouver le décalage (offset) et une échelle par axe.
+// 1. Magnétomètre : l'utilisateur fait tourner son téléphone dans tous les sens (mouvement en 8).
+//    ATTENTION : expo-sensors `Magnetometer` renvoie déjà des valeurs calibrées par le système
+//    (Android : TYPE_MAGNETIC_FIELD ; iOS : CMDeviceMotion.magneticField). Le mouvement en 8 sert
+//    à déclencher cette calibration système ; on se contente ensuite de VÉRIFIER sa qualité
+//    (intensité du champ constante quelle que soit l'orientation). On n'applique surtout pas
+//    un second décalage par-dessus : le système recalibre en continu, et une correction figée
+//    ajoutée par l'appli devient fausse dès qu'il le fait (les étoiles « glissent » à l'écran).
 // 2. Alignement fin (optionnel) : l'utilisateur centre un astre connu dans le réticule.
 //    On en déduit une correction d'azimut (headingOffset) et de hauteur (pitchOffset).
 // 3. Champ de vision (fovScale) : facteur appliqué à FOV_H / FOV_V.
@@ -12,14 +16,18 @@ import { useEffect, useState } from 'react';
 import { File, Paths } from 'expo-file-system';
 import type { Frame, Vec3 } from './skyMath';
 
+// Résultat de la vérification de la boussole (rien n'est appliqué aux mesures)
 export type MagCalibration = {
-  offset: Vec3;   // décalage « fer dur », en µT
-  scale: Vec3;    // correction « fer doux » simplifiée (diagonale)
-  radius: number; // intensité du champ mesurée après correction, en µT
-  quality: number; // 0..1 (1 = mesures parfaitement sphériques)
+  radius: number;  // intensité moyenne du champ mesuré, en µT
+  quality: number; // 0..1 (1 = intensité parfaitement constante dans toutes les orientations)
 };
 
+// Version du format enregistré. Les fichiers plus anciens contenaient un décalage
+// magnétique appliqué en double et un headingOffset réglé pour compenser : on les ignore.
+const CALIBRATION_VERSION = 2;
+
 export type Calibration = {
+  version?: number;
   mag: MagCalibration | null;
   headingOffset: number; // degrés, ajouté à la déclinaison magnétique
   pitchOffset: number;   // degrés, rotation autour de l'axe x de l'appareil
@@ -28,6 +36,7 @@ export type Calibration = {
 };
 
 export const DEFAULT_CALIBRATION: Calibration = {
+  version: CALIBRATION_VERSION,
   mag: null,
   headingOffset: 0,
   pitchOffset: 0,
@@ -56,7 +65,12 @@ async function loadCalibration(): Promise<void> {
   try {
     if (file.exists) {
       const data = JSON.parse(await file.text());
-      current = { ...DEFAULT_CALIBRATION, ...data };
+      if (data.version !== CALIBRATION_VERSION) {
+        // ancien format : la correction magnétique et l'azimut recalé dessus sont faux
+        current = { ...DEFAULT_CALIBRATION, pitchOffset: data.pitchOffset ?? 0, fovScale: data.fovScale ?? 1 };
+      } else {
+        current = { ...DEFAULT_CALIBRATION, ...data };
+      }
       listeners.forEach((l) => l(current));
     }
   } catch (e) {
@@ -69,7 +83,7 @@ export function getCalibration(): Calibration {
 }
 
 export async function saveCalibration(patch: Partial<Calibration>): Promise<void> {
-  current = { ...current, ...patch, date: new Date().toISOString() };
+  current = { ...current, ...patch, version: CALIBRATION_VERSION, date: new Date().toISOString() };
   listeners.forEach((l) => l(current));
   try {
     if (!file.exists) file.create();
@@ -109,15 +123,6 @@ export function useCalibration(): { calibration: Calibration; ready: boolean } {
 // Application de la calibration
 // ---------------------------------------------------------------------------
 
-export function applyMagCalibration(m: Vec3, cal: MagCalibration | null): Vec3 {
-  if (!cal) return m;
-  return {
-    x: (m.x - cal.offset.x) * cal.scale.x,
-    y: (m.y - cal.offset.y) * cal.scale.y,
-    z: (m.z - cal.offset.z) * cal.scale.z,
-  };
-}
-
 // Rotation du repère autour de l'axe x de l'appareil (corrige la hauteur visée)
 export function applyPitchOffset(frame: Frame, pitchDeg: number): Frame {
   if (!pitchDeg) return frame;
@@ -128,46 +133,17 @@ export function applyPitchOffset(frame: Frame, pitchDeg: number): Frame {
 }
 
 // ---------------------------------------------------------------------------
-// Calcul de la calibration du magnétomètre
+// Vérification de la boussole
 // ---------------------------------------------------------------------------
 
-// Résout un système linéaire 4x4 (élimination de Gauss avec pivot partiel)
-function solve4(A: number[][], b: number[]): number[] | null {
-  const n = 4;
-  const M = A.map((row, i) => [...row, b[i]]);
-  for (let col = 0; col < n; col++) {
-    let piv = col;
-    for (let r = col + 1; r < n; r++) if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
-    if (Math.abs(M[piv][col]) < 1e-9) return null;
-    [M[col], M[piv]] = [M[piv], M[col]];
-    for (let r = 0; r < n; r++) {
-      if (r === col) continue;
-      const f = M[r][col] / M[col][col];
-      for (let k = col; k <= n; k++) M[r][k] -= f * M[col][k];
-    }
-  }
-  return M.map((row, i) => row[n] / row[i]);
-}
+// Une direction est « couverte » quand le champ mesuré s'en approche à moins de 45°.
+// (35° était trop exigeant : l'inclinaison du champ terrestre, ~60° en France, impose
+// des positions inconfortables pour atteindre certains axes.)
+const COVER_COS = Math.cos(45 * DEG);
 
-// Ajustement d'une sphère par moindres carrés : x²+y²+z² = 2ax + 2by + 2cz + d
-function fitSphere(samples: Vec3[]): { center: Vec3; radius: number } | null {
-  const A = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
-  const b = [0, 0, 0, 0];
-  for (const p of samples) {
-    const row = [2 * p.x, 2 * p.y, 2 * p.z, 1];
-    const rhs = p.x * p.x + p.y * p.y + p.z * p.z;
-    for (let i = 0; i < 4; i++) {
-      b[i] += row[i] * rhs;
-      for (let j = 0; j < 4; j++) A[i][j] += row[i] * row[j];
-    }
-  }
-  const s = solve4(A, b);
-  if (!s) return null;
-  const [cx, cy, cz, d] = s;
-  const r2 = d + cx * cx + cy * cy + cz * cz;
-  if (r2 <= 0) return null;
-  return { center: { x: cx, y: cy, z: cz }, radius: Math.sqrt(r2) };
-}
+// Mesures en dessous de cette intensité ignorées (iOS renvoie 0 tant que la boussole
+// système n'est pas encore calibrée)
+export const MIN_FIELD_UT = 5;
 
 const AXES: Vec3[] = [
   { x: 1, y: 0, z: 0 }, { x: -1, y: 0, z: 0 },
@@ -175,63 +151,34 @@ const AXES: Vec3[] = [
   { x: 0, y: 0, z: 1 }, { x: 0, y: 0, z: -1 },
 ];
 
-// Couverture des directions : pour chacune des 6 directions ±x, ±y, ±z, à quel point
-// une mesure (centrée) s'en est approchée. Renvoie 6 valeurs entre 0 et 1.
-export function magCoverage(samples: Vec3[], center: Vec3): number[] {
-  const best = AXES.map(() => -1);
-  for (const p of samples) {
-    const v = { x: p.x - center.x, y: p.y - center.y, z: p.z - center.z };
-    const n = Math.hypot(v.x, v.y, v.z) || 1;
-    AXES.forEach((a, i) => {
-      const d = (v.x * a.x + v.y * a.y + v.z * a.z) / n;
-      if (d > best[i]) best[i] = d;
-    });
-  }
-  // cos(35°) ≈ 0,82 : s'approcher à 35° d'un axe suffit
-  return best.map((d) => Math.max(0, Math.min(1, (d + 0.2) / (0.82 + 0.2))));
+// Met à jour, pour chacune des 6 directions ±x, ±y, ±z, le meilleur cosinus atteint
+// par une mesure. `best` est modifié sur place. Les mesures sont déjà centrées sur 0
+// (calibrées par le système) : pas besoin d'estimer un centre.
+export function updateCoverage(best: number[], m: Vec3): void {
+  const n = Math.hypot(m.x, m.y, m.z);
+  if (n < MIN_FIELD_UT) return;
+  AXES.forEach((a, i) => {
+    const d = (m.x * a.x + m.y * a.y + m.z * a.z) / n;
+    if (d > best[i]) best[i] = d;
+  });
 }
 
-// Centre approximatif (milieu des min/max) : utilisé pendant la collecte
-export function roughCenter(samples: Vec3[]): Vec3 {
-  if (samples.length === 0) return { x: 0, y: 0, z: 0 };
-  const min = { ...samples[0] };
-  const max = { ...samples[0] };
-  for (const p of samples) {
-    min.x = Math.min(min.x, p.x); max.x = Math.max(max.x, p.x);
-    min.y = Math.min(min.y, p.y); max.y = Math.max(max.y, p.y);
-    min.z = Math.min(min.z, p.z); max.z = Math.max(max.z, p.z);
-  }
-  return { x: (min.x + max.x) / 2, y: (min.y + max.y) / 2, z: (min.z + max.z) / 2 };
+// Convertit les meilleurs cosinus en progression 0..1 par direction (1 = couverte)
+export function coverageProgress(best: number[]): number[] {
+  return best.map((d) => Math.max(0, Math.min(1, (d + 0.2) / (COVER_COS + 0.2))));
 }
 
+// Qualité de la calibration système, mesurée sur les mesures RÉCENTES uniquement
+// (le système peut changer sa correction pendant le mouvement en 8 : les premières
+// mesures ne sont alors plus représentatives). Si la boussole est bien calibrée,
+// l'intensité du champ est la même quelle que soit l'orientation du téléphone.
 export function computeMagCalibration(samples: Vec3[]): MagCalibration | null {
-  if (samples.length < 100) return null;
-  const fit = fitSphere(samples);
-  if (!fit) return null;
-  const { center } = fit;
-
-  // Échelle par axe (fer doux simplifié) : demi-étendue de chaque axe autour du centre.
-  // On utilise les percentiles 2 % / 98 % pour ignorer les mesures aberrantes.
-  const half = (key: 'x' | 'y' | 'z') => {
-    const vals = samples.map((p) => p[key] - center[key]).sort((a, b) => a - b);
-    const lo = vals[Math.floor(vals.length * 0.02)];
-    const hi = vals[Math.ceil(vals.length * 0.98) - 1];
-    return (hi - lo) / 2;
-  };
-  const hx = half('x');
-  const hy = half('y');
-  const hz = half('z');
-  const avg = (hx + hy + hz) / 3;
-  const clampScale = (h: number) => Math.max(0.8, Math.min(1.25, h > 0 ? avg / h : 1));
-  const scale = { x: clampScale(hx), y: clampScale(hy), z: clampScale(hz) };
-
-  // Qualité : dispersion du rayon après correction (une sphère parfaite donne 0)
-  const radii = samples.map((p) =>
-    Math.hypot((p.x - center.x) * scale.x, (p.y - center.y) * scale.y, (p.z - center.z) * scale.z),
-  );
-  const mean = radii.reduce((a, r) => a + r, 0) / radii.length;
-  const std = Math.sqrt(radii.reduce((a, r) => a + (r - mean) ** 2, 0) / radii.length);
+  const norms = samples
+    .map((p) => Math.hypot(p.x, p.y, p.z))
+    .filter((n) => n >= MIN_FIELD_UT);
+  if (norms.length < 100) return null;
+  const mean = norms.reduce((a, n) => a + n, 0) / norms.length;
+  const std = Math.sqrt(norms.reduce((a, n) => a + (n - mean) ** 2, 0) / norms.length);
   const quality = Math.max(0, Math.min(1, 1 - (std / mean) / 0.15)); // 15 % de dispersion -> 0
-
-  return { offset: center, scale, radius: mean, quality };
+  return { radius: mean, quality };
 }
