@@ -12,11 +12,13 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, Button, useTheme } from "../ui-kit/src";
 import { RootStackParamList } from "../types";
+import { StarryThemeProvider } from "../ui-kit/src/theme/ThemeProvider";
+
 import StarryBackground from "../components/StarryBackground";
 import AnimatedExploreButton from "../components/AnimatedExploreButton";
 import AnimatedWelcomeTitle from "../components/AnimatedWelcomeTitle";
 import ImageFrame from "../components/ImageFrame";
-import { StarryThemeProvider } from "../ui-kit/src/theme/ThemeProvider";
+
 export default function HomeScreen() {
   return (
     <StarryThemeProvider>

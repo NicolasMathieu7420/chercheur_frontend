@@ -2,14 +2,13 @@ import React, { JSX, useState, useEffect } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { View, StyleSheet, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { FontAwesome6 } from '@expo/vector-icons';
-import StarryBackground from "../components/StarryBackground";
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { useSelector } from 'react-redux';
 import { UserState } from '../reducers/user';
 
-
+import StarryBackground from "../components/StarryBackground";
 
 type Resultat = {
   _id: string;

@@ -15,8 +15,9 @@ import { Text, Input, useTheme } from "../ui-kit/src";
 import { useDispatch } from "react-redux";
 import { updateUser } from "../reducers/user";
 import type { RootStackParamList } from "../types";
-import StarryBackground from "../components/StarryBackground";
 import { StarryThemeProvider } from "../ui-kit/src/theme/ThemeProvider";
+
+import StarryBackground from "../components/StarryBackground";
 import AnimatedOrbit from "../components/AnimatedOrbit";
 
 export default function SignUpScreen() {

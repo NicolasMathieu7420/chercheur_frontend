@@ -7,9 +7,10 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { FontAwesome6 } from '@expo/vector-icons';
+import { resetCalibration, saveCalibration, useCalibration } from '../components/calibration';
+
 import CompassCalibration from '../components/CompassCalibration';
 import AlignCalibration from '../components/AlignCalibration';
-import { resetCalibration, saveCalibration, useCalibration } from '../components/calibration';
 import StarryBackground from "../components/StarryBackground";
 
 type Step = 'intro' | 'compass' | 'alignIntro' | 'align';

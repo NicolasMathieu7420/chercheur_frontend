@@ -17,8 +17,10 @@ import { SvgXml } from "react-native-svg";
 import { setTarget } from "../reducers/target";
 import { setQuiz } from "../reducers/quiz";
 import type { MoonState } from "../reducers/moon";
+
 import StarryBackground from "../components/StarryBackground";
 import LunarActionCards from "../components/LunarActionCards";
+
 const PHASE_NAME: { [id: string]: string } = {
   "New Moon": "Nouvelle lune",
   "Waxing Crescent": "Premier croissant",
