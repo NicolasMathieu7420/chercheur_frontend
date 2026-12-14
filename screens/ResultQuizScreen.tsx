@@ -117,7 +117,8 @@ console.log(questions)
               <Text>Historique Résultat</Text>
             </TouchableOpacity>
 
-              <TouchableOpacity  style={[styles.card, styles.gradientCard]}>
+              <TouchableOpacity  style={[styles.card, styles.gradientCard]}
+              onPress={() => navigation.navigate("Quiz")}>
               <Text>Rejouer un quiz</Text>
             </TouchableOpacity>
 
