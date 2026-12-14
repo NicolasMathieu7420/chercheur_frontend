@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: "#211545",
+    color: "#e1daee",
     fontSize: 30,
     fontFamily: "Manrope_800ExtraBold",
     textAlign: "center",
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
 
   missionBlock: {
     borderTopWidth: 2, // ligne foncée au-dessus du bloc
-    borderColor: "#211545",
+    borderColor: "#e1daee",
     paddingVertical: 8,
     marginBottom: 16, // espace entre deux missions
   },
@@ -129,8 +129,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "flex-start",
     paddingVertical: 6,
-    borderBottomWidth: 1,
-    borderColor: "#d0c6e3",
+    
+
   },
 
   titleMission: {
@@ -138,12 +138,14 @@ const styles = StyleSheet.create({
     textAlign: "center", // ...donc le texte centré est au milieu de l'écran
     fontFamily: "Manrope_700Bold",
     fontSize: 12,
+     color: "#e1daee",
   },
 
   label: {
     width: "40%",
     fontFamily: "Manrope_700Bold",
     fontSize: 12,
+     color: "#e1daee",
   },
 
   value: {
@@ -152,17 +154,9 @@ const styles = StyleSheet.create({
     fontFamily: "Manrope_400Regular",
     fontSize: 12,
     width: "55%",
+     color: "#e1daee",
   },
-  infosPhase: {
-    marginBottom: 8, // espace entre le bloc info et le bloc dates
-  },
-
-  date: {
-    fontFamily: "Manrope_700Bold",
-    fontSize: 13,
-    marginBottom: 5,
-  },
-
+ 
   line: {
     height: 1,
     backgroundColor: "#211545",
