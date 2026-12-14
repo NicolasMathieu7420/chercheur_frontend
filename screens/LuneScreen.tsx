@@ -145,9 +145,13 @@ export default function LuneScreen(): JSX.Element {
   return (
     <SafeAreaView style={styles.container}>
       <StarryBackground />
+      <View>
       <TouchableOpacity onPress={() => navigation.goBack()}>
         <FontAwesome6 name="circle-arrow-left" color="#B46EA6" size={28} />
       </TouchableOpacity>
+      <Text style={styles.title}>La Lune</Text>
+        <View style={styles.line} />
+        </View>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
@@ -157,8 +161,7 @@ export default function LuneScreen(): JSX.Element {
         }}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.title}>La Lune</Text>
-        <View style={styles.line} />
+        
         <Text style={styles.presentation}>
           Seul satellite naturel de la Terre, la Lune gravite à environ 384 400
           km de nous. Elle nous montre toujours la même face et ne brille qu'en
@@ -200,16 +203,15 @@ const styles = StyleSheet.create({
     backgroundColor: "#e1daee",
   },
 
+ header: {
+    paddingHorizontal: 20,
+    paddingTop: 20,
+  },
+
   title: {
     color: "#e1daee",
     fontSize: 30,
     fontFamily: "Manrope_800ExtraBold",
-    textAlign: "center",
-  },
-  presentation: {
-    color: "#e1daee",
-    fontSize: 12,
-    fontFamily: "Manrope_400Regular",
     textAlign: "center",
   },
 
@@ -218,6 +220,15 @@ const styles = StyleSheet.create({
     backgroundColor: "#211545",
     marginVertical: 16,
   },
+
+  presentation: {
+    color: "#e1daee",
+    fontSize: 12,
+    fontFamily: "Manrope_400Regular",
+    textAlign: "center",
+  },
+
+ 
   moon: {
     alignItems: "center",
     gap: 1,

@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     width: "100%", // prend toute la largeur de la ligne...
     textAlign: "center", // ...donc le texte centré est au milieu de l'écran
     fontFamily: "Manrope_700Bold",
-    fontSize: 14,
+    fontSize: 16,
      color: "#e1daee",
   },
 

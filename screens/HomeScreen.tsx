@@ -155,7 +155,7 @@ function HomeContent() {
             }}
           >
             <Text variant="bodySm" style={styles.footer}>
-              Un compte permet de garder tes scores.
+              Un compte permet l'accès aux quiz.
             </Text>
           </Animated.View>
         </ScrollView>

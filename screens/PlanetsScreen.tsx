@@ -90,9 +90,8 @@ const styles = StyleSheet.create({
   },
   line: {
     height: 1,
-    backgroundColor: "#e1daee",
+    backgroundColor: "#211545",
     marginVertical: 16,
-    color: "#e1daee",
   },
   grid: {
     flexDirection: "row",
