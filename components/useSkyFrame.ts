@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as Location from 'expo-location';
 import { Accelerometer, Magnetometer } from 'expo-sensors';
 import { deviceFrame, lowPass, wrap180, type Frame, type Vec3 } from './skyMath';
-import { applyMagCalibration, applyPitchOffset, type Calibration } from './calibration';
+import { applyPitchOffset, MIN_FIELD_UT, type Calibration } from './calibration';
 import type { ObserverLocation } from './skyBodies';
 
 // Signe de l'accéléromètre : Expo renvoie environ z = -1 téléphone posé à plat écran vers le haut.
@@ -58,9 +58,10 @@ export function useSkyFrame(calibration: Calibration, declRef: { current: number
       upRef.current = lowPass(upRef.current, up, 0.15);
     });
     const magSub = Magnetometer.addListener(({ x, y, z }) => {
-      // la correction du magnétomètre doit se faire AVANT le lissage
-      const m = applyMagCalibration({ x, y, z }, calRef.current.mag);
-      magRef.current = lowPass(magRef.current, m, 0.15);
+      // Valeurs déjà calibrées par le système (voir calibration.ts) : on ne fait que lisser.
+      // iOS renvoie (0, 0, 0) tant que sa boussole n'est pas calibrée : on ignore.
+      if (Math.hypot(x, y, z) < MIN_FIELD_UT) return;
+      magRef.current = lowPass(magRef.current, { x, y, z }, 0.15);
     });
     const id = setInterval(() => {
       if (upRef.current && magRef.current) {

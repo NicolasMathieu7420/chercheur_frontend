@@ -9,7 +9,7 @@ import Svg, {
 } from "react-native-svg";
 
 export default function AnimatedWelcomeTitle({
-  firstLine = "CHERCHEUR",
+  firstLine = "CHASSEUR",
   secondLine = "D'ÉTOILES",
 }: {
   firstLine?: string;

@@ -6,11 +6,12 @@ import Svg, { Circle } from 'react-native-svg';
 import { FontAwesome6 } from '@expo/vector-icons';
 import type { Vec3 } from './skyMath';
 import {
-  computeMagCalibration, magCoverage, roughCenter, type MagCalibration,
+  computeMagCalibration, coverageProgress, updateCoverage, type MagCalibration,
 } from './calibration';
 
-// Au-delà, les mesures les plus anciennes sont supprimées
-const MAX_SAMPLES = 3000;
+// On ne garde que les ~12 dernières secondes : la qualité est jugée sur l'état ACTUEL
+// de la calibration système, qui peut changer pendant le mouvement en 8.
+const MAX_SAMPLES = 300;
 // Nombre minimum de mesures pour pouvoir terminer (~10 s à 25 mesures/s)
 const MIN_SAMPLES = 250;
 // Anneau de progression : diamètre et épaisseur, en pixels
@@ -62,6 +63,10 @@ export default function CompassCalibration({ onDone, onSkip }: Props) {
   // Mesures du magnétomètre. useRef et non useState : il en arrive 25 par seconde,
   // et on ne veut pas redessiner l'écran à chaque fois.
   const samplesRef = useRef<Vec3[]>([]);
+  // Meilleur cosinus atteint pour chacune des 6 directions (cumulé depuis le début)
+  const bestRef = useRef<number[]>([-1, -1, -1, -1, -1, -1]);
+  // Nombre total de mesures valides reçues
+  const totalRef = useRef(0);
   // true = collecte des mesures, false = affichage du résultat
   const [running, setRunning] = useState(true);
   // Progression (0 à 1) pour chacune des 6 directions : +x, -x, +y, -y, +z, -z
@@ -91,21 +96,28 @@ export default function CompassCalibration({ onDone, onSkip }: Props) {
     // Collecte des mesures, tant que running est true
     if (!running) return;
     samplesRef.current = [];
-    // Une mesure toutes les 40 ms : x, y, z = champ magnétique en microteslas (µT)
+    bestRef.current = [-1, -1, -1, -1, -1, -1];
+    totalRef.current = 0;
+    // Une mesure toutes les 40 ms : x, y, z = champ magnétique en microteslas (µT),
+    // déjà calibré par le système (voir calibration.ts)
     Magnetometer.setUpdateInterval(40);
     const sub = Magnetometer.addListener(({ x, y, z }) => {
+      const m = { x, y, z };
+      // ignore les mesures nulles (boussole système pas encore prête)
+      if (Math.hypot(x, y, z) < 5) return;
+      updateCoverage(bestRef.current, m);
+      totalRef.current++;
       const s = samplesRef.current;
-      s.push({ x, y, z });
+      s.push(m);
       if (s.length > MAX_SAMPLES) s.shift();
     });
     // 4 fois par seconde : met à jour la progression à l'écran
     const id = setInterval(() => {
-      const s = samplesRef.current;
-      const cov = magCoverage(s, roughCenter(s));
+      const cov = coverageProgress(bestRef.current);
       setCoverage(cov);
-      setCount(s.length);
+      setCount(totalRef.current);
       // Assez de mesures et les 6 directions couvertes : on termine automatiquement
-      if (s.length >= MIN_SAMPLES && cov.every((c) => c >= 0.98)) finish();
+      if (totalRef.current >= MIN_SAMPLES && cov.every((c) => c >= 1)) finish();
     }, 250);
     // Nettoyage : on arrête le capteur et le minuteur
     return () => { sub.remove(); clearInterval(id); };
@@ -215,7 +227,7 @@ export default function CompassCalibration({ onDone, onSkip }: Props) {
       {/* Un point par direction : il devient vert quand elle est couverte */}
       <View style={styles.dots}>
         {coverage.map((c, i) => (
-          <View key={i} style={[styles.dot, { opacity: 0.25 + 0.75 * c }, c >= 0.98 && styles.dotDone]} />
+          <View key={i} style={[styles.dot, { opacity: 0.25 + 0.75 * c }, c >= 1 && styles.dotDone]} />
         ))}
       </View>
       <Text style={styles.small}>Éloigne-toi des objets métalliques, aimants et appareils électriques.</Text>

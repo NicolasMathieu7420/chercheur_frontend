@@ -1,7 +1,7 @@
 // AlignCalibration.tsx — étape 2 : alignement fin sur un astre connu
 // L'utilisateur centre un astre dans le réticule et valide : on corrige l'azimut et la hauteur.
 // Il peut aussi ajuster le champ de vision pour que le tracé colle à l'image de la caméra.
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, useWindowDimensions } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import Svg, { Circle, G, Line, Polygon, Text as SvgText } from 'react-native-svg';
@@ -69,6 +69,17 @@ export default function AlignCalibration({ calibration, onDone }: Props) {
     if (targets.length > 0 && !targets.some((t) => t.id === targetId)) setTargetId(targets[0].id);
   }, [targets, targetId]);
 
+  // Historique de la visée sur ~1,5 s : on recale sur une moyenne, pas sur une seule image
+  // (l'appui sur le bouton fait bouger le téléphone, et une image isolée est bruitée).
+  const historyRef = useRef<{ t: number; az: number; alt: number }[]>([]);
+  useEffect(() => {
+    if (!frame) return;
+    const now = Date.now();
+    const h = historyRef.current;
+    h.push({ t: now, ...pointingDirection(frame) });
+    while (h.length && now - h[0].t > 1500) h.shift();
+  }, [frame]);
+
   if (!camPermission) return <View style={styles.center} />;
   if (!camPermission.granted) {
     return (
@@ -111,8 +122,26 @@ export default function AlignCalibration({ calibration, onDone }: Props) {
       setMessage('Astre trop haut (proche du zénith) : choisis-en un plus bas sur l\'horizon.');
       return;
     }
-    const dAz = wrap180(target.az - cam.az);
-    const dAlt = target.alt - cam.alt;
+    // Visée moyenne sur la seconde qui précède l'appui (sans les 150 dernières ms : le doigt)
+    const now = Date.now();
+    const recent = historyRef.current.filter((p) => now - p.t <= 1150 && now - p.t >= 150);
+    if (recent.length < 5) {
+      setMessage('Garde le téléphone immobile une seconde, puis réessaie.');
+      return;
+    }
+    // moyenne circulaire pour l'azimut (359° et 1° doivent donner 0°, pas 180°)
+    const sx = recent.reduce((a, p) => a + Math.sin(p.az / DEG), 0);
+    const cx2 = recent.reduce((a, p) => a + Math.cos(p.az / DEG), 0);
+    const camAz = Math.atan2(sx, cx2) * DEG;
+    const camAlt = recent.reduce((a, p) => a + p.alt, 0) / recent.length;
+    const spread = Math.max(...recent.map((p) =>
+      Math.hypot(wrap180(p.az - camAz) * Math.cos(camAlt / DEG), p.alt - camAlt)));
+    if (spread > 2) {
+      setMessage('Le téléphone bougeait trop : tiens-le immobile (appuie-le contre un support) et réessaie.');
+      return;
+    }
+    const dAz = wrap180(target.az - camAz);
+    const dAlt = target.alt - camAlt;
     saveCalibration({
       headingOffset: wrap180(calibration.headingOffset + dAz),
       pitchOffset: Math.max(-30, Math.min(30, calibration.pitchOffset - dAlt)),
