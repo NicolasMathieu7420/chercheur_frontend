@@ -5,13 +5,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../types";
-import StarryBackground from "../components/StarryBackground";
-import AnimatedWelcomeTitle from "../components/AnimatedWelcomeTitle";
 import { useDispatch, useSelector } from "react-redux";
-import AnimatedOrbit from "../components/AnimatedOrbit";
 import { UserState } from "../reducers/user";
 import { setMoon } from "../reducers/moon";
 import Svg, { Defs, LinearGradient, Stop, Rect } from "react-native-svg";
+
+import AnimatedOrbit from "../components/AnimatedOrbit";
+import StarryBackground from "../components/StarryBackground";
+import AnimatedWelcomeTitle from "../components/AnimatedWelcomeTitle";
 
 function CardGradient() {
   return (

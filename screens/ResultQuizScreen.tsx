@@ -66,6 +66,7 @@ export default function ResultQuizScreen(): JSX.Element {
 
     navigation.replace("Quiz");
   }
+
   useEffect(() => {
     fetch(`${process.env.EXPO_PUBLIC_API_URL}/results/detail/${resultId}`)
       .then((response) => response.json())
@@ -78,7 +79,7 @@ export default function ResultQuizScreen(): JSX.Element {
           setCategory(data.category);
         }
       });
-  }, []);
+  }, [resultId]);
 
   const questionList = questions.map((q, i) => {
     const isCorrect = q.userAnswer?._id === q.goodAnswer._id;
@@ -171,7 +172,7 @@ export default function ResultQuizScreen(): JSX.Element {
           >
             <CardBackground />
 
-            <Text style={styles.buttonText}>Rejouer un quiz</Text>
+            <Text style={styles.buttonText}>Rejouer</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

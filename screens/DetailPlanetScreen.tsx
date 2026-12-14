@@ -3,9 +3,10 @@ import React, { JSX } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoute, RouteProp, useNavigation } from '@react-navigation/native';
 import { RootStackParamList } from '../types';
-import Planets from '../components/Planets';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+
+import Planets from '../components/Planets';
 import StarryBackground from "../components/StarryBackground";
 
 export default function DetailPlanetScreen(): JSX.Element {

@@ -64,12 +64,14 @@ export default function BackgroundResultsScreen(): JSX.Element {
 
           <View style={styles.row}>
             <Text style={styles.label}>Thème</Text>
-            <Text style={styles.value}>{CATEGORY_NAME[data.category]}</Text>
+            <Text style={[styles.value, styles.valueBold]}>
+              {CATEGORY_NAME[data.category]}
+            </Text>
           </View>
 
           <View style={styles.row}>
             <Text style={styles.label}>Score</Text>
-            <Text style={styles.value}>
+            <Text style={[styles.value, styles.valueBold]}>
               {data.score} / {data.total}
             </Text>
           </View>

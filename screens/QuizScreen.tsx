@@ -19,11 +19,13 @@ import {
 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Text, useTheme } from "../ui-kit/src";
+import { StarryThemeProvider } from "../ui-kit/src/theme/ThemeProvider";
+
 import StarryBackground from "../components/StarryBackground";
 import AnimatedOrbit from "../components/AnimatedOrbit";
 import ImageFrame from "../components/ImageFrame";
 import constellationImages from "../data/constellationImages";
-import { StarryThemeProvider } from "../ui-kit/src/theme/ThemeProvider";
+
 type QuizAnswer = {
   _id: string;
   label: string;

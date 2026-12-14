@@ -36,9 +36,13 @@ export default function ConstellationsScreen() {
       style={[styles.container, { backgroundColor: theme.colors.bg }]}
     >
       <StarryBackground />
+      <View style={styles.header}>
       <TouchableOpacity onPress={() => navigation.goBack()}>
         <FontAwesome6 name="circle-arrow-left" color="#B46EA6" size={28} />
       </TouchableOpacity>
+        <Text style={styles.title}>Les Constellations</Text>
+        <View style={styles.line} />
+        </View>
       {/* Picture of the selected constellation */}
       <View style={{ marginTop: 12 }}>
         <ImageFrame>
@@ -156,6 +160,25 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+
+  header: {
+    paddingHorizontal: 20,
+    paddingTop: 20,
+  },
+
+  title: {
+    color: "#e1daee",
+    fontSize: 30,
+    fontFamily: "Manrope_800ExtraBold",
+    textAlign: "center",
+  },
+
+  line: {
+    height: 1,
+    backgroundColor: "#211545",
+    marginVertical: 16,
+  },
+
   picture: {
     height: 210,
     width: "100%",
