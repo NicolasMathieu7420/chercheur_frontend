@@ -15,8 +15,6 @@ import { RootStackParamList } from "../types";
 import { FontAwesome6 } from "@expo/vector-icons";
 import StarryBackground from "../components/StarryBackground";
 
-import StarryBackground from "../components/StarryBackground";
-
 type Info = {
   mission: string;
   dateDebut: string;
