@@ -247,9 +247,9 @@ const styles = StyleSheet.create({
 
     description: {
         fontFamily: 'Manrope_400Regular',
-        fontSize: 13,
+        fontSize: 15,
         lineHeight: 17,
-        color: '#211545',
+        color: '#d0c6e3',
         marginBottom: 8,
     },
     infoPhase: {
