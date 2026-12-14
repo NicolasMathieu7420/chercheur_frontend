@@ -4,8 +4,8 @@ import { useNavigation } from "@react-navigation/native";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { UserState } from "../reducers/user";
 import { QuizState } from "../reducers/quiz";
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../types';
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../types";
 
 import {
   Image,
@@ -65,7 +65,8 @@ export default function QuizScreen() {
 }
 
 function QuizContent({ quizName }: { quizName: string | null }) {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const theme = useTheme();
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [validatedAnswers, setValidatedAnswers] = useState<
@@ -91,7 +92,7 @@ function QuizContent({ quizName }: { quizName: string | null }) {
   const [quizData, setQuizData] = useState<QuizData | null>(null);
 
   const [message, setMessage] = useState("Chargement des questions...");
-  const [quizAttempt, setQuizAttempt] = useState(0);
+
   const [saveError, setSaveError] = useState(false);
 
   useEffect(() => {
@@ -127,7 +128,7 @@ function QuizContent({ quizName }: { quizName: string | null }) {
     return () => {
       active = false;
     };
-  }, [token, quizName, quizAttempt]);
+  }, [token, quizName]);
 
   const questions = quizData?.questions ?? [];
 
@@ -155,8 +156,6 @@ function QuizContent({ quizName }: { quizName: string | null }) {
   const progress =
     questions.length > 0 ? (questionNumber / questions.length) * 100 : 0;
 
-  const score = validatedAnswers.filter((answer) => answer.isGoodAnswer).length;
-
   // Enregistre en base les réponses choisies et le score
   async function saveResult(resultId: string, proposalIds: string[]) {
     try {
@@ -173,7 +172,7 @@ function QuizContent({ quizName }: { quizName: string | null }) {
       if (!data.result) {
         throw new Error(data.error);
       }
-       navigation.navigate("ResultQuiz", { resultId: resultId });  
+      navigation.replace("ResultQuiz", { resultId: resultId });
     } catch (error) {
       console.error("Erreur enregistrement du quiz :", error);
       setSaveError(true);
@@ -219,15 +218,45 @@ function QuizContent({ quizName }: { quizName: string | null }) {
     }
   }
 
-  function handleReplay() {
-    setSaveError(false);
-    setValidatedAnswers([]);
-    setSelectedAnswer(null);
-    setQuizData(null);
-    setMessage("Chargement des questions...");
-    setQuizAttempt((previous) => previous + 1);
-  }
+  if (quizFinished) {
+    return (
+      <View style={styles.container}>
+        <StarryBackground />
 
+        <SafeAreaView
+          style={[
+            styles.container,
+            {
+              justifyContent: "center",
+              alignItems: "center",
+              paddingHorizontal: 24,
+            },
+          ]}
+        >
+          <Text style={styles.question}>
+            {saveError
+              ? "Ton résultat n'a pas pu être enregistré."
+              : "Enregistrement du résultat..."}
+          </Text>
+
+          {saveError && quizData && (
+            <Pressable
+              style={styles.validateButton}
+              onPress={() => {
+                setSaveError(false);
+                saveResult(
+                  quizData.resultId,
+                  validatedAnswers.map((answer) => answer.proposalId),
+                );
+              }}
+            >
+              <Text style={styles.validateText}>Réessayer</Text>
+            </Pressable>
+          )}
+        </SafeAreaView>
+      </View>
+    );
+  }
   return (
     <View style={styles.container}>
       <StarryBackground />
@@ -280,13 +309,11 @@ function QuizContent({ quizName }: { quizName: string | null }) {
           </View>
 
           <Text style={styles.question}>
-            {quizFinished
-              ? `Quiz terminé ! Score : ${score} / ${questions.length}`
-              : currentQuestion
-                ? currentQuestion.intitulate
-                : token
-                  ? message
-                  : "Connecte-toi pour commencer le quiz."}
+            {currentQuestion
+              ? currentQuestion.intitulate
+              : token
+                ? message
+                : "Connecte-toi pour commencer le quiz."}
           </Text>
           {constellationImage && (
             <View style={styles.pictureFrame}>
@@ -300,28 +327,7 @@ function QuizContent({ quizName }: { quizName: string | null }) {
               </ImageFrame>
             </View>
           )}
-          {quizFinished && saveError && (
-            <Text style={styles.instruction}>
-              Ton résultat n&apos;a pas pu être enregistré.
-            </Text>
-          )}
-          {quizFinished && (
-            <View
-              style={{
-                flexGrow: 1,
-                justifyContent: "center",
-                alignItems: "center",
-                width: "100%",
-              }}
-            >
-              <AnimatedOrbit
-                label="Rejouer"
-                size={240}
-                fontSize={22}
-                onPress={handleReplay}
-              />
-            </View>
-          )}
+
           <View style={styles.answers}>
             {answers.map((answer) => (
               <Pressable

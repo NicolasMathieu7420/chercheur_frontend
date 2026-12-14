@@ -82,7 +82,8 @@ function Arrow() {
 }
 
 // Fond dégradé mauve
-function CardBackground() {
+// Fond dégradé mauve
+export function CardBackground() {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Svg width="100%" height="100%">
