@@ -121,8 +121,8 @@ export default function ExplorerScreen(): JSX.Element {
 
             <Text style={styles.subtitle}>Les planètes</Text>
             <Text style={styles.text}>
-              Partez à la découverte des huit planètes du Système solaire, de la
-              brûlante Mercure à la lointaine Neptune, et apprenez à les repérer
+              Pars à la découverte des huit planètes du Système solaire, de la
+              brûlante Mercure à la lointaine Neptune, et apprends à les repérer
               dans le ciel.
             </Text>
           </TouchableOpacity>
