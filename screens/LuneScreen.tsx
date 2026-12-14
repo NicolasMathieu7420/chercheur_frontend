@@ -14,7 +14,6 @@ import { RootStackParamList } from "../types";
 import { useDispatch, useSelector } from "react-redux";
 import * as Location from "expo-location";
 import { SvgXml } from "react-native-svg";
-
 import { setTarget } from "../reducers/target";
 import { setQuiz } from "../reducers/quiz";
 import type { MoonState } from "../reducers/moon";
