@@ -117,20 +117,14 @@ function CompteContent() {
                   },
                 ]}
               >
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 10,
-                  }}
+                <TouchableOpacity
+                  onPress={() => navigation.navigate("Explorer", { screen: "BackgroundResults", initial: false })}
+                  style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
                 >
                   <FontAwesome6 name="trophy" size={22} color="#C4B5FD" />
-                  <Text variant="h3">Mes résultats</Text>
-                </View>
-              <TouchableOpacity onPress={() => navigation.navigate("Explorer", { screen: "BackgroundResults", initial: false })} ><Text>Mes resultats</Text></TouchableOpacity>
-                <Text variant="body">
-                  Aucun quiz enregistré pour l'instant.
-                </Text>
+                  <Text>Mes résultats</Text>
+                </TouchableOpacity>
+
               </View>
             )}
 
