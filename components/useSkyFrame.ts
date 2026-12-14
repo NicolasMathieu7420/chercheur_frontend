@@ -31,6 +31,7 @@ export function useObserverLocation() {
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
       if (cancelled) return;
       setLocation(pos.coords);
+
       headingSub = await Location.watchHeadingAsync(({ trueHeading, magHeading }) => {
         if (trueHeading >= 0) declRef.current = wrap180(trueHeading - magHeading);
       });
