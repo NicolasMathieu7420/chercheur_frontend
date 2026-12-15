@@ -94,7 +94,7 @@ export default function AtterrisageScreen(): JSX.Element {
         </TouchableOpacity>
       </View>
       <View>
-        <Text style={styles.title}>Missions sur la Lune</Text>
+        <Text style={styles.title}>Objectif Lune</Text>
         <View style={styles.line} />
         <View style={{ marginBottom: 12 }}>
           <ImageFrame>
