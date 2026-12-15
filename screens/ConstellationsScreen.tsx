@@ -173,7 +173,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 
-  
 
   picture: {
     height: 210,

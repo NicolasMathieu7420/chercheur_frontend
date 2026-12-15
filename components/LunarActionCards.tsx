@@ -115,7 +115,7 @@ export default function LunarActionCards({
       >
         <CardBackground />
 
-        <Text style={styles.title}>Sites d'atterrissage sur la Lune</Text>
+        <Text style={styles.title}>Objectif Lune</Text>
 
         <Text style={styles.description}>
           Découvrez les sites des missions lunaires.
