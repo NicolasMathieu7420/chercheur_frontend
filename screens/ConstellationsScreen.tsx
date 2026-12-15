@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
 
   header: {
     paddingHorizontal: 20,
-    paddingTop: 20,
+    
   },
 
   title: {
@@ -173,11 +173,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 
-  line: {
-    height: 1,
-    backgroundColor: "#211545",
-    marginVertical: 16,
-  },
+  
 
   picture: {
     height: 210,
