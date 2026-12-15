@@ -97,7 +97,11 @@ function CompteContent() {
             ]}
           >
             <AnimatedExploreButton
-              onPress={() => navigation.navigate("Explorer")}
+              onPress={() =>
+                navigation.navigate("Explorer", {
+                  screen: "ExplorerScreen",
+                })
+              }
             />
             <AnimatedQuizButton
               title="Challenge spatial"
@@ -118,13 +122,21 @@ function CompteContent() {
                 ]}
               >
                 <TouchableOpacity
-                  onPress={() => navigation.navigate("Explorer", { screen: "BackgroundResults", initial: false })}
-                  style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
+                  onPress={() =>
+                    navigation.navigate("Explorer", {
+                      screen: "BackgroundResults",
+                      initial: false,
+                    })
+                  }
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 10,
+                  }}
                 >
                   <FontAwesome6 name="trophy" size={22} color="#C4B5FD" />
                   <Text>Mes résultats</Text>
                 </TouchableOpacity>
-
               </View>
             )}
 
