@@ -46,7 +46,11 @@ export default function BackgroundResultsScreen(): JSX.Element {
 
   const detail = resultat.map((data, i) => {
     return (
-      <View key={i} style={styles.card}>
+      <TouchableOpacity 
+      key={data._id} 
+      style={styles.card} 
+      onPress={() => navigation.navigate('ResultQuiz', { resultId: data._id })}>
+     
         <View style={styles.resultCard}>
           <CardBackground />
 
@@ -71,7 +75,8 @@ export default function BackgroundResultsScreen(): JSX.Element {
             </Text>
           </View>
         </View>
-      </View>
+      
+      </TouchableOpacity>
     );
   });
 
