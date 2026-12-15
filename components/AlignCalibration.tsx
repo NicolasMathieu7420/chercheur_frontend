@@ -142,9 +142,16 @@ export default function AlignCalibration({ calibration, onDone }: Props) {
     }
     const dAz = wrap180(target.az - camAz);
     const dAlt = target.alt - camAlt;
+    // Un écart de hauteur supérieur à 30° ne vient pas d'un défaut de capteur ordinaire :
+    // on refuse plutôt que d'enregistrer une correction tronquée (donc fausse).
+    const pitch = calibration.pitchOffset - dAlt;
+    if (Math.abs(pitch) > 30) {
+      setMessage(`Écart de hauteur trop grand (${dAlt.toFixed(0)}°) : vérifie que c'est bien ${target.label} que tu vises, puis réessaie.`);
+      return;
+    }
     saveCalibration({
       headingOffset: wrap180(calibration.headingOffset + dAz),
-      pitchOffset: Math.max(-30, Math.min(30, calibration.pitchOffset - dAlt)),
+      pitchOffset: pitch,
     });
     setMessage(`Recalé : ${dAz >= 0 ? '+' : ''}${dAz.toFixed(1)}° en azimut, ${dAlt >= 0 ? '+' : ''}${dAlt.toFixed(1)}° en hauteur`);
   };

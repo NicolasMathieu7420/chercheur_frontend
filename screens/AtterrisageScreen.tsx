@@ -14,6 +14,8 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../types";
 import { FontAwesome6 } from "@expo/vector-icons";
 import StarryBackground from "../components/StarryBackground";
+import ImageFrame from "../components/ImageFrame";
+import { CardBackground } from "../components/LunarActionCards";
 
 type Info = {
   mission: string;
@@ -53,22 +55,31 @@ export default function AtterrisageScreen(): JSX.Element {
   const detailMission = missionsList.map((mission, i) => {
     return (
       <View key={i} style={styles.missionBlock}>
-        <View style={styles.row}>
-          <Text style={styles.titleMission}>{mission.mission}</Text>
-        </View>
-        <View style={styles.row}>
-          <Text style={styles.label}>Dates :</Text>
-          <Text style={styles.value}>
-            {mission.dateDebut} / {mission.dateFin}
-          </Text>
-        </View>
-        <View style={styles.row}>
-          <Text style={styles.label}>Astronautes</Text>
-          <Text style={styles.value}>{mission.astronautes}</Text>
-        </View>
-        <View style={styles.row}>
-          <Text style={styles.label}>Descriptif :</Text>
-          <Text style={styles.value}>{mission.descriptif}</Text>
+        <View style={styles.missionCard}>
+          <View style={styles.row}>
+            <Text style={styles.titleMission}>{mission.mission}</Text>
+          </View>
+
+          <View style={styles.row}>
+            <Text style={styles.label}>Dates :</Text>
+            <Text style={styles.value}>
+              {mission.dateDebut} / {mission.dateFin}
+            </Text>
+          </View>
+
+          <View style={{ marginTop: 4 }}>
+            <Text style={styles.label}>Astronautes :</Text>
+            <Text style={[styles.value, { width: "100%", textAlign: "left" }]}>
+              {mission.astronautes}
+            </Text>
+          </View>
+
+          <View style={{ marginTop: 4 }}>
+            <Text style={styles.label}>Descriptif :</Text>
+            <Text style={[styles.value, { width: "100%", textAlign: "left" }]}>
+              {mission.descriptif}
+            </Text>
+          </View>
         </View>
       </View>
     );
@@ -76,7 +87,7 @@ export default function AtterrisageScreen(): JSX.Element {
 
   return (
     <SafeAreaView style={styles.container}>
-       <StarryBackground />
+      <StarryBackground />
       <View>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <FontAwesome6 name="circle-arrow-left" color="#B46EA6" size={28} />
@@ -85,11 +96,15 @@ export default function AtterrisageScreen(): JSX.Element {
       <View>
         <Text style={styles.title}>Missions sur la Lune</Text>
         <View style={styles.line} />
-        <Image
-          source={images.imageMission}
-          style={[styles.image, { height: height / 3 }]}
-          resizeMode="contain"
-        />
+        <View style={{ marginBottom: 12 }}>
+          <ImageFrame>
+            <Image
+              source={images.imageMission}
+              style={[styles.image, { height: height / 4 + 8 }]}
+              resizeMode="contain"
+            />
+          </ImageFrame>
+        </View>
       </View>
       <ScrollView>{detailMission}</ScrollView>
     </SafeAreaView>
@@ -118,48 +133,60 @@ const styles = StyleSheet.create({
   },
 
   missionBlock: {
-    borderTopWidth: 2, // ligne foncée au-dessus du bloc
-    borderColor: "#e1daee",
-    paddingVertical: 8,
-    marginBottom: 16, // espace entre deux missions
+    marginBottom: 8,
+    borderRadius: 12,
+    backgroundColor: "#392366",
+    shadowColor: "#C4B5FD",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.45,
+    shadowRadius: 5,
+  },
+
+  missionCard: {
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: "#DDD0FF",
+    backgroundColor: "#684795",
+    padding: 10,
+    overflow: "hidden",
   },
 
   row: {
-    flexDirection: "row", // label et valeur côte à côte
+    flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    paddingVertical: 6,
-    
-
+    paddingVertical: 2,
   },
 
   titleMission: {
-    width: "100%", // prend toute la largeur de la ligne...
-    textAlign: "center", // ...donc le texte centré est au milieu de l'écran
-    fontFamily: "Manrope_700Bold",
-    fontSize: 16,
-     color: "#e1daee",
+    width: "100%",
+    textAlign: "center",
+    fontFamily: "Manrope_800ExtraBold",
+    fontSize: 14,
+    color: "#FFFFFF",
   },
 
   label: {
     width: "40%",
     fontFamily: "Manrope_700Bold",
+    fontWeight: "bold",
     fontSize: 12,
-     color: "#e1daee",
+    color: "#FFFFFF",
   },
 
   value: {
-    flexShrink: 1, // une valeur longue passe à la ligne
+    flexShrink: 1,
     textAlign: "right",
     fontFamily: "Manrope_400Regular",
     fontSize: 12,
     width: "55%",
-     color: "#e1daee",
+    color: "#FFFFFF",
   },
- 
+
   line: {
     height: 1,
     backgroundColor: "#211545",
-    marginVertical: 16,
+    marginTop: 16,
+    marginBottom: 8,
   },
 });

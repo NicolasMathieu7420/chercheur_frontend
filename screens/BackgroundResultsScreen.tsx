@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React, { JSX, useState, useEffect } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { View, StyleSheet, Text, TouchableOpacity, ScrollView } from 'react-native';
@@ -10,6 +11,25 @@ import { UserState } from '../reducers/user';
 import { CardBackground } from "../components/LunarActionCards";
 
 import StarryBackground from "../components/StarryBackground";
+=======
+import React, { JSX, useState, useEffect } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  View,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+} from "react-native";
+import { FontAwesome6 } from "@expo/vector-icons";
+import StarryBackground from "../components/StarryBackground";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../types";
+import { useSelector } from "react-redux";
+import { UserState } from "../reducers/user";
+import { CardBackground } from "../components/LunarActionCards";
+>>>>>>> origin/ludmilla
 
 type Resultat = {
   _id: string;
@@ -59,12 +79,14 @@ export default function BackgroundResultsScreen(): JSX.Element {
 
           <View style={styles.row}>
             <Text style={styles.label}>Thème</Text>
-            <Text style={styles.value}>{CATEGORY_NAME[data.category]}</Text>
+            <Text style={[styles.value, styles.valueBold]}>
+              {CATEGORY_NAME[data.category]}
+            </Text>
           </View>
 
           <View style={styles.row}>
             <Text style={styles.label}>Score</Text>
-            <Text style={styles.value}>
+            <Text style={[styles.value, styles.valueBold]}>
               {data.score} / {data.total}
             </Text>
           </View>

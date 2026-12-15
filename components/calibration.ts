@@ -22,9 +22,11 @@ export type MagCalibration = {
   quality: number; // 0..1 (1 = intensité parfaitement constante dans toutes les orientations)
 };
 
-// Version du format enregistré. Les fichiers plus anciens contenaient un décalage
-// magnétique appliqué en double et un headingOffset réglé pour compenser : on les ignore.
-const CALIBRATION_VERSION = 2;
+// Version du format enregistré. On ignore les recalages des versions précédentes :
+//  - v1 : décalage magnétique appliqué en double, headingOffset réglé pour compenser
+//  - v2 : sur Android, accéléromètre de signe inversé (repère retourné) : headingOffset
+//         et pitchOffset ont été mesurés dans ce repère faux
+const CALIBRATION_VERSION = 3;
 
 export type Calibration = {
   version?: number;
@@ -66,8 +68,8 @@ async function loadCalibration(): Promise<void> {
     if (file.exists) {
       const data = JSON.parse(await file.text());
       if (data.version !== CALIBRATION_VERSION) {
-        // ancien format : la correction magnétique et l'azimut recalé dessus sont faux
-        current = { ...DEFAULT_CALIBRATION, pitchOffset: data.pitchOffset ?? 0, fovScale: data.fovScale ?? 1 };
+        // ancien format : les recalages d'azimut et de hauteur sont faux, seul le champ de vision reste valable
+        current = { ...DEFAULT_CALIBRATION, fovScale: data.fovScale ?? 1 };
       } else {
         current = { ...DEFAULT_CALIBRATION, ...data };
       }

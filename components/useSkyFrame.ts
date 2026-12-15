@@ -1,14 +1,18 @@
 // useSkyFrame.ts — hooks partagés : position de l'observateur et orientation calibrée du téléphone
 import { useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import * as Location from 'expo-location';
 import { Accelerometer, Magnetometer } from 'expo-sensors';
 import { deviceFrame, lowPass, wrap180, type Frame, type Vec3 } from './skyMath';
 import { applyPitchOffset, MIN_FIELD_UT, type Calibration } from './calibration';
 import type { ObserverLocation } from './skyBodies';
 
-// Signe de l'accéléromètre : Expo renvoie environ z = -1 téléphone posé à plat écran vers le haut.
-// Le vecteur "ciel" est donc l'opposé de la mesure. Si la hauteur affichée est inversée, mets +1.
-const ACC_SIGN = -1;
+// Signe de l'accéléromètre, téléphone posé à plat écran vers le haut. expo-sensors transmet
+// la valeur native sans l'harmoniser entre plateformes :
+//  - iOS (CMAccelerometer) : z ≈ -1 (gravité)       → le « ciel » est l'opposé de la mesure
+//  - Android (TYPE_ACCELEROMETER) : z ≈ +1 (réaction) → le « ciel » est la mesure elle-même
+// Avec le mauvais signe, hauteur et azimut sont inversés : les astres apparaissent « à l'opposé ».
+const ACC_SIGN = Platform.OS === 'ios' ? -1 : 1;
 
 const SENSOR_INTERVAL_MS = 50;
 const RENDER_INTERVAL_MS = 66; // ~15 images/s pour l'overlay
