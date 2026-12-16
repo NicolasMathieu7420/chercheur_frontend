@@ -8,22 +8,27 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-
-      "bundleIdentifier": "com.chasseurdetoiles"
+      "bundleIdentifier": "com.chasseurdetoiles",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "fr.chercheurdetoiles.monapp",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#0B0B22",
+        "foregroundImage": "./assets/chercheur-etoiles-icon.png",
+        "monochromeImage": "./assets/chercheur-etoiles-icon.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": ["expo-font"],
+    "plugins": [
+      "expo-font"
+    ],
     "extra": {
       "eas": {
         "projectId": "a30d1e6e-9b2b-49e6-944d-fb9ffc47b0da"
