@@ -1,12 +1,19 @@
-import React, { useState, useEffect } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, View, TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text, useTheme } from '../ui-kit/src';
-import { FontAwesome6 } from '@expo/vector-icons';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
-import { RootStackParamList } from '../types';
-import { useDispatch } from 'react-redux';
+import React, { useState, useEffect } from "react";
+import {
+  FlatList,
+  Image,
+  Pressable,
+  StyleSheet,
+  View,
+  TouchableOpacity,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Text, useTheme } from "../ui-kit/src";
+import { FontAwesome6 } from "@expo/vector-icons";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useNavigation } from "@react-navigation/native";
+import { RootStackParamList } from "../types";
+import { useDispatch } from "react-redux";
 import { setQuiz } from "../reducers/quiz";
 
 import constellations from "../data/Constellations.json";
@@ -19,7 +26,7 @@ import ImageFrame from "../components/ImageFrame";
 type Constellation = (typeof constellations)[number];
 
 export default function ConstellationsScreen() {
-  const dispatch = useDispatch()
+  const dispatch = useDispatch();
   const theme = useTheme();
 
   const navigation =
@@ -29,7 +36,7 @@ export default function ConstellationsScreen() {
 
   useEffect(() => {
     dispatch(setQuiz("constellations"));
-  }, [dispatch])
+  }, [dispatch]);
 
   return (
     <SafeAreaView
@@ -37,12 +44,11 @@ export default function ConstellationsScreen() {
     >
       <StarryBackground />
       <View style={styles.header}>
-      <TouchableOpacity onPress={() => navigation.goBack()}>
-        <FontAwesome6 name="circle-arrow-left" color="#B46EA6" size={28} />
-      </TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <FontAwesome6 name="circle-arrow-left" color="#B46EA6" size={28} />
+        </TouchableOpacity>
         <Text style={styles.title}>Les Constellations</Text>
-        <View style={styles.line} />
-        </View>
+      </View>
       {/* Picture of the selected constellation */}
       <View style={{ marginTop: 12 }}>
         <ImageFrame>
@@ -163,7 +169,6 @@ const styles = StyleSheet.create({
 
   header: {
     paddingHorizontal: 20,
-    
   },
 
   title: {
@@ -172,7 +177,6 @@ const styles = StyleSheet.create({
     fontFamily: "Manrope_800ExtraBold",
     textAlign: "center",
   },
-
 
   picture: {
     height: 210,
