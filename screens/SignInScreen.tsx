@@ -198,8 +198,6 @@ function SignInContent() {
               />
             </View>
 
-            <Text style={styles.forgotPassword}>Mot de passe oublié ?</Text>
-
             <View style={styles.buttons}>
               {serverError !== "" && (
                 <Text style={{ color: theme.colors.text, textAlign: "center" }}>
@@ -258,11 +256,6 @@ const styles = StyleSheet.create({
 
   form: {
     gap: 24,
-  },
-
-  forgotPassword: {
-    textAlign: "right",
-    marginTop: 16,
   },
 
   buttons: {
