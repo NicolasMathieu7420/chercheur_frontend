@@ -258,11 +258,6 @@ const styles = StyleSheet.create({
     gap: 24,
   },
 
-  forgotPassword: {
-    textAlign: "right",
-    marginTop: 16,
-  },
-
   buttons: {
     marginTop: "auto",
     paddingTop: 40,
